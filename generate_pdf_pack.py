@@ -249,8 +249,8 @@ def build_manual_html(pub: dict) -> str:
     <b>📖 INTRODUZIONE DA LEGGERE AD ALTA VOCE AGLI OSPITI (ALL'APERITIVO):</b><br><br>
     «È la notte del <b>31 dicembre</b>. Una bufera di neve ha isolato <b>Villa Mezzanotte</b>: i passi sono chiusi, le linee telefoniche sono cadute e in salone l'enorme albero di Natale è ancora acceso, carico di palline di vetro rosso che alla luce del camino sembrano gocce di sangue.<br><br>
     Il padrone di casa, <b>Lorenzo Conti</b> — ex enologo, PR potentissimo e collezionista dei segreti più sporchi di ciascuno di voi — vi ha convocati tutti qui per <i>"l'ultimo brindisi dell'anno"</i>. Una vecchia leggenda della valle racconta che chiunque muoia nella villa prima dell'Epifania resti intrappolato a fissare i vivi tra i rami dell'albero.<br><br>
-    Alle <b>23:14</b> salta improvvisamente la corrente. La villa sprofonda nel buio assoluto per due minuti, mentre nell'oscurità continua a suonare solo il vecchio carillon a molla dell'albero sulle note stonate di <i>Stille Nacht</i>. Quando alle <b>23:16</b> torna la luce, Lorenzo è riverso sul divano della sala da pranzo, con il calice ancora stretto in mano e le labbra livide.<br><br>
-    Tutti pensano che il veleno sia stato versato durante il blackout. <b>Sbagliano.</b> Tra voi a questa tavola siedono <b>un Assassino</b> e <b>un Complice consapevole</b>. Avete tempo fino a mezzanotte per smascherarli… prima del brindisi.»
+    Alle <b>23:14</b> qualcuno stacca il quadro elettrico in <b>Lavanderia</b> e la casa sprofonda nel buio assoluto per due minuti, mentre nell'oscurità continua a suonare solo il vecchio carillon a molla dell'albero sulle note stonate di <i>Stille Nacht</i>. Quando alle <b>23:16</b> torna la luce, Lorenzo è riverso sul divano del <b>Salone</b>, con il calice ancora stretto in mano e le labbra livide.<br><br>
+    Per tutta la sera vi siete mossi tra <b>Salone, Cucina, Bagno, Terrazzo e Lavanderia</b> — ed è proprio in queste cinque stanze che sono rimaste le prove. Tutti pensano che il veleno sia stato versato durante il blackout. <b>Sbagliano.</b> Tra voi a questa tavola siedono <b>un Assassino</b> e <b>un Complice consapevole</b>. Avete tempo fino a mezzanotte per smascherarli… prima del brindisi.»
   </div>
 
   <div class="meta-strip">
@@ -276,11 +276,13 @@ def build_manual_html(pub: dict) -> str:
     <ol>
       <li><b>Stampa le pagine dei QR Code</b> che trovi in fondo a questo PDF (Cartello d'Ingresso, i {pub['n']} Segnaposto e i 5 Indizi).</li>
       <li><b>Ritaglia i {pub['n']} Segnaposto</b> e appoggiane uno su ogni piatto (compreso il tuo!). <i>Opzionale scenografico:</i> qualche giorno prima manda a ciascun amico il suo nome personaggio e il relativo <b>Dress code</b> dalla tabella qui sotto!</li>
-      <li><b>Nascondi i 5 QR Indizi</b> nei punti della casa indicati sul talloncino (senza inquadrarli adesso!):
+      <li><b>Piazza i 5 QR Indizi nelle tue 5 stanze</b> (uno per stanza, senza scansionarli adesso!):
         <ul>
-          <li><b>Atto I:</b> <i>Il calice</i> → vicino ai bicchieri / zona aperitivo.</li>
-          <li><b>Atto II:</b> <i>Quadro elettrico</i>, <i>Chat cancellata</i>, <i>Cassa in cantina</i>.</li>
-          <li><b>Atto III:</b> <i>Il biglietto</i> → nella tasca di un cappotto all'ingresso.</li>
+          <li><b>1. IN SALONE (Atto I):</b> <i>Il calice</i> → vicino all'albero di Natale o ai bicchieri.</li>
+          <li><b>2. IN LAVANDERIA (Atto II):</b> <i>Il quadro</i> → sulla lavatrice o vicino agli interruttori.</li>
+          <li><b>3. IN CUCINA (Atto II):</b> <i>Il telefono</i> → vicino ai fornelli, al frigo o a una presa.</li>
+          <li><b>4. IN BAGNO (Atto II):</b> <i>La fiala</i> → vicino allo specchio o al lavandino.</li>
+          <li><b>5. SUL TERRAZZO (Atto III):</b> <i>Il biglietto</i> → sotto un posacenere, un vaso o una sedia.</li>
         </ul>
       </li>
       <li><b>Audio d'atmosfera:</b> collega uno smartphone a una cassa Bluetooth, apri la web app e premi in alto <b>🔔 Carillon Horror: ON</b>.</li>
@@ -309,17 +311,17 @@ def build_manual_html(pub: dict) -> str:
       <tr>
         <td><b>ATTO I</b><br>Aperitivo / Antipasti</td>
         <td><b>~25 min</b></td>
-        <td>Lettura dell'introduzione in copertina. Ognuno apre il proprio briefing segreto (scheda <b>🎭 Ruolo</b>). Si sblocca il 1° QR (<b>Il calice</b>). Primo giro a tavola: ognuno si presenta e ricostruisce dove si trovava nelle due finestre critiche (<b>22:40–22:50</b> e <b>23:10–23:16</b>).</td>
+        <td>Lettura dell'introduzione in copertina. Ognuno scansiona il proprio QR Segnaposto sul piatto e legge il briefing segreto (scheda <b>🎭 Ruolo</b>). Si scansiona il 1° QR Indizio in <b>SALONE</b> (<b>Il calice</b>). Primo giro a tavola: ognuno ricostruisce dove era tra Salone, Cucina, Bagno, Terrazzo e Lavanderia alle <b>22:40–22:50</b> e alle <b>23:10–23:16</b>.</td>
       </tr>
       <tr>
         <td><b>ATTO II</b><br>Primi & Secondi</td>
         <td><b>~35 min</b></td>
-        <td>Caccia ai 3 QR dell'Atto II sparsi in casa (<b>Quadro elettrico</b>, <b>Chat cancellata</b>, <b>Cassa in cantina</b>). Iniziano le trattative private, i ricatti e le alleanze per unire le <b>metà dei PIN a 4 cifre</b> e aprire il <b>2° fondo</b> decisivo di ciascuna prova!</td>
+        <td>Gli ospiti si alzano a cercare e scansionare i 3 QR dell'Atto II: in <b>LAVANDERIA</b> (<b>Il quadro</b>), in <b>CUCINA</b> (<b>Il telefono</b>) e in <b>BAGNO</b> (<b>La fiala</b>). Trattative private, ricatti e alleanze per unire le <b>metà dei PIN a 4 cifre</b> e aprire il <b>2° fondo</b> decisivo!</td>
       </tr>
       <tr>
         <td><b>ATTO III</b><br>Dolce & Pre-Mezzanotte</td>
         <td><b>~20 min</b></td>
-        <td>Si trova e si apre l'ultimo QR (<b>Il biglietto</b>). Dibattito per smontare la <b>Pista Fredda</b>. Arringa finale da <b>60 secondi a testa</b>. Si prende <b>un solo smartphone</b>, si apre la scheda <b>⚱️ Urna</b>, lo si passa di mano in mano per il voto segreto, e infine si rompe il sigillo!</td>
+        <td>Si esce sul <b>TERRAZZO</b> a scansionare l'ultimo QR (<b>Il biglietto</b>). Dibattito per smontare la <b>Pista Fredda</b>. Arringa finale da <b>60 secondi a testa</b>. Su <b>un solo smartphone</b> si apre la scheda <b>⚱️ Urna</b>, lo si passa di mano per il voto segreto, e si rompe il sigillo!</td>
       </tr>
     </tbody>
   </table>
@@ -334,7 +336,7 @@ def build_manual_html(pub: dict) -> str:
     <h3>🔪 Chi c'è intorno al tavolo</h3>
     <ul>
       <li><b>1 Assassino materiale:</b> ha somministrato una tossina a rilascio ritardato a Lorenzo prima del blackout e durante il buio ha manomesso la scena del crimine.</li>
-      <li><b>1 Complice consapevole:</b> conosce l'assassino, ha provocato volontariamente il blackout delle 23:14 dal locale tecnico e ha fabbricato una prova falsa per incastrare un innocente.</li>
+      <li><b>1 Complice consapevole:</b> conosce l'assassino, ha provocato volontariamente il blackout delle 23:14 dal quadro elettrico in <b>Lavanderia</b> e ha piazzato una prova falsa sul <b>Terrazzo</b> per incastrare un innocente.</li>
       <li><b>{pub['n'] - 2} Innocenti (con scheletri nell'armadio):</b> nessuno di loro ha ucciso Lorenzo, ma <i>tutti</i> hanno un movente reale, un segreto imbarazzante e un obiettivo personale.</li>
     </ul>
   </div>
@@ -380,45 +382,45 @@ def build_manual_html(pub: dict) -> str:
 
 <!-- ==================== PAGINA 4: RIEPILOGO CODICI, LINK E CAST ==================== -->
 <div class="page-break"></div>
-<div class="sec-head"><span>4. Scheda Riepilogativa Codici, Link & Cast</span><span class="tag">TUTTO QUELLO CHE SERVE</span></div>
+<div class="sec-head" style="margin:4px 0 5px"><span>4. Scheda Riepilogativa Codici, Stanze & Cast</span><span class="tag">TUTTO QUELLO CHE SERVE</span></div>
 
-<div class="two-col">
-  <div class="box blood avoid-break">
-    <h3>🔑 Dati Tecnici & Codici d'Emergenza</h3>
+<div class="two-col" style="gap:8px">
+  <div class="box blood avoid-break" style="padding:6px 9px;margin-bottom:5px;font-size:9pt">
+    <h3 style="font-size:10.2pt;margin-bottom:2px">🔑 Dati Tecnici & Codici d'Emergenza</h3>
     <ul>
-      <li><b>Link Web App:</b><br><span class="mono">{pub['appUrl']}</span></li>
-      <li><b>Link Diretto Partita:</b><br><span class="mono">{pub['entryUrl']}</span></li>
-      <li><b>Codice Partita (da inserire se non si usa il QR):</b><br><code>{pub['code']}</code></li>
-      <li><b>Parola per rompere il Sigillo nell'Urna a fine partita:</b><br><code>MEZZANOTTE</code></li>
-      <li><b>Password per aprire la Busta Soluzione (PDF / Web):</b><br><code>MEZZANOTTE</code></li>
+      <li><b>Link Web App:</b> <span class="mono" style="font-size:8.2pt">{pub['appUrl']}</span></li>
+      <li><b>Link Diretto Partita:</b><br><span class="mono" style="font-size:8.2pt">{pub['entryUrl']}</span></li>
+      <li><b>Codice Partita manuale:</b> <code>{pub['code']}</code></li>
+      <li><b>Parola Sigillo nell'Urna (fine partita):</b> <code>MEZZANOTTE</code></li>
+      <li><b>Password Busta Soluzione (PDF / Web):</b> <code>MEZZANOTTE</code></li>
     </ul>
   </div>
 
-  <div class="box gold avoid-break">
-    <h3>🔍 I 5 Codici Manuali degli Indizi ({pub['code']})</h3>
-    <p style="margin:0 0 4px;font-size:8.8pt">Se un ospite ha la fotocamera scarica o poca luce, può digitare direttamente questi codici nella scheda <b>🔍 Indizi</b>:</p>
-    <table>
-      <thead><tr><th>Atto</th><th>Prova</th><th>Codice</th><th>Dove nasconderlo</th></tr></thead>
+  <div class="box gold avoid-break" style="padding:6px 9px;margin-bottom:5px">
+    <h3 style="font-size:10.2pt;margin-bottom:2px">🔍 I 5 Indizi nelle 5 Stanze ({pub['code']})</h3>
+    <table style="font-size:7.8pt;margin:2px 0">
+      <thead><tr><th>Atto</th><th>Prova</th><th>Codice</th><th>Stanza & Nascondiglio</th></tr></thead>
       <tbody>{clues_rows}</tbody>
     </table>
   </div>
 </div>
 
-<div class="box avoid-break" style="margin-bottom:5px;padding:6px 9px">
-  <h3 style="margin-bottom:3px">🎭 Cast degli Invitati a Villa Mezzanotte ({pub['n']} Giocatori)</h3>
-  <table style="font-size:8.1pt;margin:2px 0">
-    <thead><tr><th style="width:6%">#</th><th style="width:21%">Personaggio</th><th style="width:34%">Ruolo / Legame con Lorenzo</th><th>Dress Code (Indizio pubblico di gioco)</th></tr></thead>
+<div class="box avoid-break" style="margin-bottom:4px;padding:5px 8px">
+  <h3 style="font-size:10.2pt;margin-bottom:2px">🎭 Cast degli Invitati ({pub['n']} Giocatori)</h3>
+  <table style="font-size:7.8pt;margin:1px 0">
+    <thead><tr><th style="width:5%">#</th><th style="width:20%">Personaggio</th><th style="width:33%">Ruolo / Legame con Lorenzo</th><th>Dress Code (Indizio pubblico di gioco)</th></tr></thead>
     <tbody>{roles_rows}</tbody>
   </table>
 </div>
 
-<div class="box pine avoid-break" style="padding:6px 9px;font-size:8.8pt;margin-bottom:0">
-  <h3 style="font-size:10pt;margin-bottom:2px">🕰️ Cronologia Pubblica Nota a Tutti all'Inizio della Cena</h3>
-  <b>22:30</b> Aperitivo in salone accanto all'albero &nbsp;·&nbsp;
-  <b>22:40–22:50</b> Ospiti sparsi nella villa (1ª finestra) &nbsp;·&nbsp;
-  <b>23:12</b> Badge apre il locale tecnico &nbsp;·&nbsp;
+<div class="box pine avoid-break" style="padding:5px 8px;font-size:8.3pt;margin-bottom:0">
+  <h3 style="font-size:9.6pt;margin-bottom:1px">🕰️ Mappa della Casa & Cronologia Pubblica Nota a Tutti</h3>
+  <b>Stanze in gioco:</b> Salone · Cucina · Bagno · Terrazzo · Lavanderia &nbsp;|&nbsp;
+  <b>22:30</b> Aperitivo tutti insieme in Salone &nbsp;·&nbsp;
+  <b>22:40–22:50</b> Ospiti sparsi nelle 5 stanze (1ª finestra) &nbsp;·&nbsp;
+  <b>23:12</b> Qualcuno entra in Lavanderia &nbsp;·&nbsp;
   <b>23:14</b> Blackout (2ª finestra: <b>23:10–23:16</b>) &nbsp;·&nbsp;
-  <b>23:15</b> Lorenzo crolla sul divano &nbsp;·&nbsp;
+  <b>23:15</b> Lorenzo crolla in Salone &nbsp;·&nbsp;
   <b>23:16</b> Torna la luce.
 </div>
 

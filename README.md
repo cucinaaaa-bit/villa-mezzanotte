@@ -44,10 +44,12 @@ Nella cartella [`pdf/`](pdf/) (e anche pubblicati online su GitHub Pages) trovi 
 4. **Ritaglia i talloncini** (nessuno di essi contiene spoiler!):
    - Metti il **Cartello d'Ingresso** al centro del tavolo.
    - Metti i **Segnaposto** sui piatti (se volete, comunicate prima agli ospiti il **Dress code** scritto sul loro segnaposto!).
-   - Nascondi i **5 QR Indizi** nei punti suggeriti sul talloncino:
-     - **Atto I** → *Il calice* (vicino ai bicchieri / zona aperitivo)
-     - **Atto II** → *Il quadro elettrico*, *La chat cancellata*, *La cassa in cantina*
-     - **Atto III** → *Il biglietto* (nella tasca di un cappotto all'ingresso)
+   - Piazza i **5 QR Indizi** nelle **5 stanze della casa** (uno per stanza!):
+     - **1. IN SALONE (Atto I)** → *Il calice in Salone* (vicino all'albero di Natale o ai bicchieri)
+     - **2. IN LAVANDERIA (Atto II)** → *Il quadro in Lavanderia* (sulla lavatrice o vicino agli interruttori)
+     - **3. IN CUCINA (Atto II)** → *Il telefono in Cucina* (vicino ai fornelli, al frigo o a una presa)
+     - **4. IN BAGNO (Atto II)** → *La fiala in Bagno* (vicino allo specchio o al lavandino)
+     - **5. SUL TERRAZZO (Atto III)** → *Il biglietto sul Terrazzo* (sotto un posacenere, un vaso o una sedia)
 
 ---
 

@@ -129,9 +129,9 @@ main,header{position:relative;z-index:1}
 (function(){
 'use strict';
 var KEY='vm_natale_v1';
-var ACTS=[{n:1,name:'Atto I — Aperitivo',min:25,txt:'Lettura del caso, briefing privati, primo giro di domande sulle finestre 22:40–22:50 e 23:10–23:16. Si apre l’indizio «Il calice».'},
-          {n:2,name:'Atto II — Cena',min:35,txt:'Caccia ai QR: «Il quadro elettrico», «La chat cancellata», «La cassa in cantina». Scambio di frammenti di PIN, ricatti, alleanze.'},
-          {n:3,name:'Atto III — Dolce e mezzanotte',min:20,txt:'Si apre «Il biglietto». Arringhe da 60 secondi, voto nell’urna, rottura del sigillo prima del brindisi.'}];
+var ACTS=[{n:1,name:'Atto I — Aperitivo',min:25,txt:'Lettura del caso, briefing privati, primo giro di domande sulle finestre 22:40–22:50 e 23:10–23:16. Si apre il QR in SALONE («Il calice»).'},
+          {n:2,name:'Atto II — Cena',min:35,txt:'Caccia ai 3 QR in casa: LAVANDERIA («Il quadro»), CUCINA («Il telefono»), BAGNO («La fiala»). Scambio di frammenti di PIN, ricatti, alleanze.'},
+          {n:3,name:'Atto III — Dolce e mezzanotte',min:20,txt:'Si apre l’ultimo QR sul TERRAZZO («Il biglietto»). Arringhe da 60 secondi, voto nell’urna, rottura del sigillo prima del brindisi.'}];
 var st=load(), G=null, tab='caso', shieldTimer=null, tick=null;
 
 function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}}
@@ -252,8 +252,8 @@ function viewCaso(){
   return '<div class="card"><div class="drip"></div><h2>🩸 Il caso</h2>'+
   '<p>È la notte di San Silvestro. Una bufera di neve ha isolato <b>Villa Mezzanotte</b>: le strade sono chiuse, il telefono fisso è muto e l’albero di Natale in salone è ancora acceso, carico di palline rosse che sembrano gocce.</p>'+
   '<p><b>Lorenzo Conti</b> — enologo, PR, collezionista di segreti altrui — ha invitato gli ospiti per «l’ultimo brindisi dell’anno». Si dice che chiunque muoia nella villa durante le feste resti a guardare dall’albero, tra gli addobbi.</p>'+
-  '<p>Alle <b>23:14</b> la villa piomba nel buio. Due minuti dopo torna la luce: Lorenzo è riverso sul divano della sala da pranzo, un calice in mano, le labbra viola. Il carillon dell’albero suona ancora <i>Stille Nacht</i>.</p>'+
-  '<p class="gold">Tutti pensano che sia successo al buio. Ma nella villa nessuno è quello che sembra.</p>'+
+  '<p>Alle <b>23:14</b> salta il quadro elettrico in <b>lavanderia</b> e la casa piomba nel buio. Due minuti dopo torna la luce: Lorenzo è riverso sul divano del <b>salone</b>, accanto all’albero, un calice in mano e le labbra viola. Il carillon suona ancora <i>Stille Nacht</i>.</p>'+
+  '<p class="gold">Tutti gli ospiti si muovevano tra Salone, Cucina, Bagno, Terrazzo e Lavanderia. E in ognuna di queste 5 stanze c’è una traccia.</p>'+
   '<p class="small muted">Codice partita: <b>'+st.code+'</b> · '+G.n+' giocatori</p></div>'+
   '<div class="card"><h2>⏳ '+a.name+'</h2><p class="muted small">'+a.txt+'</p>'+
   '<div class="row" style="margin:6px 0">'+ACTS.map(function(x){return '<button class="'+(x.n===g.act?'':'ghost')+'" data-act="'+x.n+'">'+['I','II','III'][x.n-1]+'</button>'}).join('')+'</div>'+
@@ -311,7 +311,7 @@ function tryCode(raw){
 function viewCast(){
   return '<div class="card"><div class="drip"></div><h2>🎄 Gli ospiti della villa</h2><p class="muted small">Informazioni pubbliche. Il dress code è un’informazione di gioco: osservatelo bene (e se volete, vestitevi così!).</p>'+
   G.act.map(function(i){var c=VM.CHARS[i];return '<div class="cast-item"><div class="av">'+initials(c.name)+'</div><div><b>'+esc(c.name)+'</b>'+(i===st.role?' <span class="pill">tu</span>':'')+'<br><span class="small muted">'+esc(c.role)+'</span><br><span class="small gold">'+esc(VM.look(G,i))+'</span></div></div>'}).join('')+'</div>'+
-  '<div class="card"><h2>🕰️ Fatti noti a tutti</h2><p>• 22:30 — Aperitivo in salone, tutti presenti.<br>• 22:40–22:50 — Ospiti sparsi per la villa.<br>• 23:12 — Qualcuno apre il locale tecnico.<br>• 23:14 — Blackout.<br>• 23:15 — Lorenzo si accascia sul divano.<br>• 23:16 — Torna la luce.</p></div>';
+  '<div class="card"><h2>🕰️ Mappa & Fatti noti a tutti</h2><p>📍 <b>Le 5 stanze della casa:</b> Salone · Cucina · Bagno · Terrazzo · Lavanderia (dove c’è il quadro elettrico).<br><br>• 22:30 — Aperitivo in <b>Salone</b>, tutti presenti.<br>• 22:40–22:50 — Ospiti sparsi nelle 5 stanze.<br>• 23:12 — Qualcuno apre il quadro elettrico in <b>Lavanderia</b>.<br>• 23:14 — Blackout.<br>• 23:15 — Lorenzo si accascia sul divano in <b>Salone</b>.<br>• 23:16 — Torna la luce.</p></div>';
 }
 
 function viewUrna(){

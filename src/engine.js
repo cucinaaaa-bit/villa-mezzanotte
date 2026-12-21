@@ -7,37 +7,33 @@
     { name: 'Elena Conti', ini: 'E.C.', g: 'f', role: 'Sorella di Lorenzo, erede parziale', goal: "Far emergere un ammanco nei conti di Lorenzo prima del brindisi di mezzanotte.", secret: "Hai venduto di nascosto due quadri di famiglia per coprire un debito di gioco." },
     { name: 'Matteo Riva', ini: 'M.R.', g: 'm', role: "Socio d'affari di Lorenzo", goal: "Impedire che qualcuno legga il registro dei conferimenti della società.", secret: "Tieni una seconda contabilità della società che hai con Lorenzo." },
     { name: 'Chiara Ferretti', ini: 'C.F.', g: 'f', role: 'Avvocata di Lorenzo', goal: "Proteggere il nome del cliente che ha interessi sulla villa.", secret: "Hai retrodatato un atto di compravendita della villa per favorire un cliente." },
-    { name: 'Davide Gallo', ini: 'D.G.', g: 'm', role: 'Sommelier e consulente della cantina', goal: "Nascondere l'origine della bottiglia «fuori lista» servita stasera.", secret: "Rivendi bottiglie della cantina di Lorenzo come «riserva privata» ai tuoi clienti." },
-    { name: 'Sofia Marchetti', ini: 'S.M.', g: 'f', role: "Giornalista d'inchiesta", goal: "Uscire dalla villa con una prova che incrimini almeno due invitati.", secret: "Il tuo ultimo scoop si basava su una fonte che non esiste." },
-    { name: 'Luca Bernardi', ini: 'L.B.', g: 'm', role: 'Ex compagno di Lorenzo, PR', goal: "Far cadere l'alibi di chi dice di essere stato in corridoio.", secret: "Hai ancora una copia delle chiavi di casa di Lorenzo e ci sei entrato a sua insaputa." },
+    { name: 'Davide Gallo', ini: 'D.G.', g: 'm', role: 'Sommelier e consulente dei vini', goal: "Nascondere l'origine della bottiglia «fuori lista» portata per la serata.", secret: "Rivendi bottiglie pregiate di Lorenzo come «riserva privata» ai tuoi clienti." },
+    { name: 'Sofia Marchetti', ini: 'S.M.', g: 'f', role: "Giornalista d'inchiesta", goal: "Uscire dalla casa con una prova che incrimini almeno due invitati.", secret: "Il tuo ultimo scoop si basava su una fonte che non esiste." },
+    { name: 'Luca Bernardi', ini: 'L.B.', g: 'm', role: 'Ex compagno di Lorenzo, PR', goal: "Far cadere l'alibi di chi dice di essere stato davanti al bagno.", secret: "Hai ancora una copia delle chiavi di casa di Lorenzo e ci sei entrato a sua insaputa." },
     { name: 'Giulia Neri', ini: 'G.N.', g: 'f', role: 'Responsabile eventi della serata', goal: "Dimostrare che il blackout delle 23:14 non è stato un guasto.", secret: "Hai gonfiato del 40% le fatture dell'evento di stasera." },
     { name: 'Marco De Santis', ini: 'M.D.S.', g: 'm', role: 'Medico, amico di vecchia data', goal: "Stabilire l'ora reale in cui Lorenzo ha assunto il veleno.", secret: "Prescrivevi a Lorenzo farmaci senza visita, pagato in nero." },
-    { name: 'Federica Lombardi', ini: 'F.L.', g: 'f', role: "Curatrice d'arte (ruolo ponte)", goal: "Far sparire un oggetto dal salotto prima che qualcuno perquisisca le stanze.", secret: "Il quadro in salotto che Lorenzo crede autentico è un falso che gli hai venduto tu." },
+    { name: 'Federica Lombardi', ini: 'F.L.', g: 'f', role: "Curatrice d'arte (ruolo ponte)", goal: "Far sparire un oggetto dal salone prima che qualcuno perquisisca la casa.", secret: "Il quadro in salone che Lorenzo crede autentico è un falso che gli hai venduto tu." },
     { name: 'Andrea Vitale', ini: 'A.V.', g: 'm', role: 'Investitore «anonimo» (ruolo ponte)', goal: "Far ricadere i sospetti su chi ha insabbiato le prove dopo il malore.", secret: "Non sei un investitore: sei qui per conto di un creditore di Lorenzo." }
   ];
 
   var LOC = {
-    bancone: { n: 'Bancone del bar', at: 'al bancone del bar' },
-    cantina: { n: 'Cantina', at: 'in cantina' },
-    sala: { n: 'Sala da pranzo', at: 'in sala da pranzo' },
-    studio: { n: 'Studio', at: 'nello studio' },
-    veranda: { n: 'Veranda', at: 'in veranda' },
-    terrazza: { n: 'Terrazza', at: 'in terrazza' },
-    giardino: { n: 'Giardino', at: 'in giardino' },
-    biblioteca: { n: 'Biblioteca', at: 'in biblioteca' },
+    salone: { n: 'Salone', at: 'in salone (vicino all\'albero di Natale)' },
     cucina: { n: 'Cucina', at: 'in cucina' },
-    tecnico: { n: 'Locale tecnico', at: 'nel locale tecnico' },
-    corridoio: { n: 'Corridoio ovest', at: 'nel corridoio ovest (bagno di servizio)' }
+    bagno: { n: 'Bagno', at: 'in bagno' },
+    terrazzo: { n: 'Terrazzo', at: 'sul terrazzo' },
+    lavanderia: { n: 'Lavanderia', at: 'in lavanderia' },
+    tecnico: { n: 'Lavanderia (quadro elettrico)', at: 'in lavanderia davanti al quadro elettrico' },
+    corridoio: { n: 'Bagno (porta socchiusa)', at: 'sulla soglia del bagno' }
   };
-  var VEC_LOCS = ['bancone', 'cantina', 'sala', 'studio', 'veranda'];
-  var LOCS1 = ['bancone', 'cantina', 'sala', 'studio', 'veranda', 'terrazza', 'giardino', 'biblioteca'];
-  var LOCS2 = ['terrazza', 'giardino', 'biblioteca', 'cucina', 'veranda', 'cantina', 'studio'];
+  var VEC_LOCS = ['salone', 'cucina', 'bagno', 'terrazzo', 'lavanderia'];
+  var LOCS1 = ['salone', 'cucina', 'bagno', 'terrazzo', 'lavanderia'];
+  var LOCS2 = ['cucina', 'terrazzo', 'salone'];
   var VECTOR = {
-    bancone: { v: 'il calice di riserva che Lorenzo si era fatto preparare al bancone', rem: 'il calice di riserva' },
-    cantina: { v: 'il bicchiere di Barolo «fuori lista» che Lorenzo ha assaggiato in cantina', rem: 'il bicchiere di Barolo' },
-    sala: { v: 'un omino di pan di zenzero dal vassoio personale di Lorenzo in sala da pranzo', rem: "le briciole dell'omino di pan di zenzero" },
-    studio: { v: 'le gocce digestive che Lorenzo prendeva dal cassetto dello studio', rem: 'il flacone delle gocce' },
-    veranda: { v: 'la tazza di vin brulé servita a Lorenzo in veranda, davanti alla neve', rem: 'la tazza di vin brulé' }
+    salone: { v: 'un omino di pan di zenzero dal vassoio personale di Lorenzo in salone', rem: "le briciole dell'omino di pan di zenzero" },
+    cucina: { v: 'il calice di riserva che Lorenzo si era fatto preparare sul piano della cucina', rem: 'il calice di riserva usato in cucina' },
+    bagno: { v: 'le gocce digestive che Lorenzo teneva nel mobiletto del bagno', rem: 'il flacone delle gocce' },
+    terrazzo: { v: 'la tazza di vin brulé che Lorenzo ha bevuto sul terrazzo davanti alla neve', rem: 'la tazza di vin brulé' },
+    lavanderia: { v: 'il bicchiere di Barolo «fuori lista» tenuto al fresco in lavanderia', rem: 'il bicchiere di Barolo' }
   };
 
   var MOT = {
@@ -53,19 +49,19 @@
   var ACC = {
     anello: { label: 'Anello con sigillo', trace: "Nella ceralacca del tappo della fiala è impresso un piccolo stemma: compatibile solo con un anello con sigillo." },
     guanti: { label: 'Guanti di raso', trace: "Nessuna impronta digitale sulla fiala, ma fibre di raso lucido incastrate nel tappo: chi l'ha maneggiata indossava guanti di raso." },
-    orologio: { label: 'Orologio da taschino', trace: "Sul fondo della cassa c'è un anellino di catenella dorata, staccato di netto: viene da un orologio da taschino." },
+    orologio: { label: 'Orologio da taschino', trace: "In fondo al cesto dei panni in lavanderia c'è un anellino di catenella dorata, staccato di netto: viene da un orologio da taschino." },
     spilla: { label: "Spilla d'oro", trace: "Il tovagliolo natalizio che avvolgeva la fiala è forato da due buchini paralleli: è stato chiuso con lo spillo di una spilla." },
-    gemelli: { label: 'Gemelli smaltati', trace: "Tra la paglia della cassa: un gemello smaltato con la chiusura rotta." }
+    gemelli: { label: 'Gemelli smaltati', trace: "In fondo al cesto della biancheria, accanto alla fiala: un gemello smaltato con la chiusura rotta." }
   };
   var ACCK = Object.keys(ACC);
   var COLK = ['nero', 'bordeaux', 'blu notte', 'verde smeraldo', 'oro champagne'];
 
   var CLUES = [
-    { k: 'calice', pre: 'CALICE', title: 'Il calice', act: 1, hide: 'Ben visibile vicino ai bicchieri / al bar' },
-    { k: 'luce', pre: 'LUCE', title: 'Il quadro elettrico', act: 2, hide: 'Vicino al quadro elettrico o a un interruttore' },
-    { k: 'chat', pre: 'CHAT', title: 'La chat cancellata', act: 2, hide: 'Vicino a un caricatore o a un telefono' },
-    { k: 'cantina', pre: 'CANTINA', title: 'La cassa in cantina', act: 2, hide: 'Tra le bottiglie di vino' },
-    { k: 'biglietto', pre: 'BIGLIETTO', title: 'Il biglietto', act: 3, hide: "Nella tasca di un cappotto all'ingresso" }
+    { k: 'calice', pre: 'CALICE', title: 'Il calice in Salone', act: 1, hide: 'IN SALONE — vicino all\'albero di Natale o ai bicchieri' },
+    { k: 'luce', pre: 'LUCE', title: 'Il quadro in Lavanderia', act: 2, hide: 'IN LAVANDERIA — sulla lavatrice o vicino agli interruttori' },
+    { k: 'chat', pre: 'CHAT', title: 'Il telefono in Cucina', act: 2, hide: 'IN CUCINA — vicino ai fornelli, al frigo o a una presa' },
+    { k: 'cantina', pre: 'FIALA', title: 'La fiala in Bagno', act: 2, hide: 'IN BAGNO — vicino allo specchio o al lavandino' },
+    { k: 'biglietto', pre: 'BIGLIETTO', title: 'Il biglietto sul Terrazzo', act: 3, hide: 'SUL TERRAZZO — sotto un posacenere, un vaso o una sedia' }
   ];
 
   // ---------- RNG ----------
@@ -128,12 +124,12 @@
     var T1 = act.filter(function (x) { return col[x] === col[A]; });
     if (T1.length < 2 || T1.length > 3) return null;
 
-    var pos2 = {}; pos2[M] = 'sala'; pos2[A] = 'tecnico';
+    var pos2 = {}; pos2[M] = 'salone'; pos2[A] = 'tecnico';
     var inn2 = shuffle(inn, r), W = null, Q = null;
     for (i = 0; i < inn2.length; i++) if (col[inn2[i]] !== col[A]) { W = inn2[i]; break; }
     if (W === null) return null;
     pos2[W] = 'corridoio';
-    var Y = pick(LOCS2, r);
+    var Y = pick(['cucina', 'terrazzo'], r);
     for (i = 0; i < inn2.length; i++) if (inn2[i] !== W) { Q = inn2[i]; break; }
     pos2[Q] = Y;
     inn2.forEach(function (x) { if (pos2[x] === undefined) pos2[x] = pick(LOCS2, r); });
@@ -236,8 +232,8 @@
         "Tra le 22:40 e le 22:50, " + LOC[g.L].at + ", hai messo la tossina a rilascio ritardato in " + VECTOR[g.L].v + ".",
         "Movente — <b>" + MOT[g.mot[i]].label + "</b>: " + G(i, MOT[g.mot[i]].you),
         "Alle 22:38 hai scritto a Lorenzo dal tuo secondo numero (poi lui ha cancellato la chat): " + MOT[g.mot[i]].chat,
-        "Poi hai nascosto la fiala vuota, avvolta in un tovagliolo natalizio, in una cassa in cantina.",
-        "Alle 23:14 il tuo complice <b>" + nm(g.A) + "</b> ha abbassato il quadro elettrico. Al buio, in sala da pranzo, hai fatto sparire " + VECTOR[g.L].rem + " e hai messo in mano a Lorenzo un calice pulito, per far credere che fosse successo tutto al brindisi delle 23:15."
+        "Poi hai nascosto la fiala vuota, avvolta in un tovagliolo natalizio, dietro il mobiletto sotto il lavandino del <b>bagno</b>.",
+        "Alle 23:14 il tuo complice <b>" + nm(g.A) + "</b> ha staccato il salvavita in <b>lavanderia</b>. Al buio, in <b>salone</b>, hai fatto sparire " + VECTOR[g.L].rem + " e hai messo in mano a Lorenzo un calice pulito, per far credere che fosse successo tutto al brindisi delle 23:15."
       ] };
       S.push(t);
       S.push({ cls: 'cover', title: '🎭 La copertura concordata', items: [
@@ -251,14 +247,14 @@
       S.push({ cls: 'guilty', title: '🕯️ Sei ' + (c.g === 'f' ? 'la COMPLICE' : 'il COMPLICE') + ' di ' + nm(g.M), items: [
         nm(g.M) + " ti ha confidato il piano due settimane fa: anche tu avevi un conto aperto con Lorenzo — <b>" + MOT[g.mot[i]].label + "</b>: " + G(i, MOT[g.mot[i]].you),
         "Non sai con precisione come e dove sia stato somministrato il veleno: sai solo che " + nm(g.M) + " ha agito prima delle 23.",
-        "Alle 23:12 hai preso il badge di servizio dalla cucina e sei entrat" + (c.g === 'f' ? 'a' : 'o') + " nel locale tecnico. Alle 23:14 hai abbassato l'interruttore generale, alle 23:16 l'hai rialzato.",
-        "Alle 23:31, nella confusione, hai stampato nello studio, su un biglietto d'auguri natalizio, un messaggio falso firmato «" + CHARS[g.F].ini + "» e l'hai infilato nel cappotto di <b>" + nm(g.F) + "</b>.",
+        "Alle 23:12 hai preso la chiave di servizio da un cassetto della <b>cucina</b> e sei entrat" + (c.g === 'f' ? 'a' : 'o') + " in <b>lavanderia</b>, dove c'è il quadro elettrico. Alle 23:14 hai abbassato l'interruttore generale, alle 23:16 l'hai rialzato.",
+        "Alle 23:31, nella confusione, hai stampato un biglietto d'auguri natalizio con un messaggio falso firmato «" + CHARS[g.F].ini + "» e l'hai lasciato cadere sul <b>terrazzo</b>, vicino al posto dove si era affacciat" + (CHARS[g.F].g === 'f' ? 'a' : 'o') + " <b>" + nm(g.F) + "</b>.",
         "Tra 22:40 e 22:50 eri davvero " + LOC[g.pos1[i]].at + " con: " + names(com1.filter(function (x) { return x !== g.M; })) + "."
       ] });
       S.push({ cls: 'cover', title: '🎭 La copertura concordata', items: [
         "22:40–22:50: confermerai che " + nm(g.M) + " era " + LOC[g.pos1[i]].at + " con te.",
         "23:10–23:16: dirai di essere stat" + (c.g === 'f' ? 'a' : 'o') + " " + LOC[g.Y].at + " con " + nm(g.M) + ".",
-        "⚠️ Il tuo abito di velluto " + g.col[i] + " perde fibre. E qualcuno era nel corridoio ovest…",
+        "⚠️ Il tuo abito di velluto " + g.col[i] + " perde fibre. E qualcuno stava uscendo dal bagno proprio lì accanto…",
         "Puoi mentire su tutto. Vincete se né tu né " + nm(g.M) + " siete i più votati."
       ] });
     } else {
@@ -270,7 +266,7 @@
         "22:40–22:50: eri " + LOC[g.pos1[i]].at + ". " + withWhom(com1, i),
         "23:10–23:16: eri " + LOC[g.pos2[i]].at + ". " + withWhom(com2, i)
       ];
-      if (i === g.W) truth.push("Alle 23:12, uscendo dal bagno, hai visto di spalle una figura con un abito di velluto <b>" + g.col[g.A] + "</b> infilarsi verso il locale tecnico. Due minuti dopo è saltata la luce.");
+      if (i === g.W) truth.push("Alle 23:12, affacciandoti dalla porta del <b>bagno</b>, hai visto di spalle una figura con un abito di velluto <b>" + g.col[g.A] + "</b> infilarsi in <b>lavanderia</b>. Due minuti dopo è saltata la luce.");
       S.push({ cls: 'truth', title: '🕰️ La tua verità', items: truth });
       var gi = g.gossip[i];
       if (gi !== undefined) S.push({ cls: 'gossip', title: '🤫 Quello che sai sugli altri', items: [
@@ -293,24 +289,24 @@
   function clueText(g, k) {
     switch (k) {
       case 'calice': return {
-        l1: "Referto preliminare. Il calice trovato in mano a Lorenzo è <b>pulito</b>: nessuna traccia di tossina. La sostanza è un alcaloide in microcapsule gastroresistenti: l'effetto arriva <b>25–35 minuti</b> dopo l'ingestione. Il malore è delle 23:15.",
-        l2: "Analisi completa: la tossina era in <b>" + VECTOR[g.L].v + "</b>. Lorenzo l'ha assunta tra le <b>22:40 e le 22:50</b>, " + LOC[g.L].at + ". Il calice del brindisi è stato sostituito durante il buio."
+        l1: "Referto trovato in <b>Salone</b>. Il calice rimasto in mano a Lorenzo sul divano è <b>pulito</b>: nessuna traccia di tossina. La sostanza è un alcaloide in microcapsule gastroresistenti: l'effetto arriva <b>25–35 minuti</b> dopo l'ingestione. Il malore è delle 23:15.",
+        l2: "Analisi completa: la tossina era in <b>" + VECTOR[g.L].v + "</b>. Lorenzo l'ha assunta tra le <b>22:40 e le 22:50</b>, " + LOC[g.L].at + ". Il calice del brindisi in salone è stato sostituito durante il buio."
       };
       case 'luce': return {
-        l1: "Log del quadro elettrico: porta del locale tecnico aperta alle <b>23:12</b> con il badge di servizio (di solito appeso in cucina, accessibile a tutti). Interruttore generale abbassato <b>a mano</b> alle 23:14:40, rialzato alle 23:16:50. Non è stato un guasto.",
-        l2: "Sulla leva dell'interruttore generale: fibre di <b>velluto " + g.col[g.A] + "</b>."
+        l1: "Ispezione in <b>Lavanderia</b>: lo sportello del quadro elettrico sopra la lavatrice è stato aperto alle <b>23:12</b> con la chiavetta di servizio (tenuta in cucina, accessibile a tutti). Il salvavita generale è stato abbassato <b>a mano</b> alle 23:14:40 e rialzato alle 23:16:50. Nessun sovraccarico.",
+        l2: "Impigliate nella levetta del salvavita e sul bordo della lavatrice: fibre di <b>velluto " + g.col[g.A] + "</b>."
       };
       case 'chat': return {
-        l1: "Dal telefono di Lorenzo è stata recuperata una chat cancellata con un numero non salvato (scheda prepagata). L'ultimo messaggio: " + MOT[g.mot[g.M]].chat + " — movente: <b>" + MOT[g.mot[g.M]].label + "</b>.",
-        l2: "Messaggio precedente, ore 22:38: «Tra dieci minuti, " + LOC[g.L].at + ". Fatti trovare.» Lorenzo ha risposto: «Ok, ma non fare scenate.»"
+        l1: "In <b>Cucina</b>, attaccato al caricabatterie vicino al piano di lavoro, c'è il telefono secondario di Lorenzo. È stata recuperata una chat cancellata con una scheda prepagata: " + MOT[g.mot[g.M]].chat + " — movente: <b>" + MOT[g.mot[g.M]].label + "</b>.",
+        l2: "Messaggio precedente nella stessa chat, ore 22:38: «Tra dieci minuti, " + LOC[g.L].at + ". Fatti trovare.» Lorenzo ha risposto: «Ok, ma non fare scenate.»"
       };
       case 'cantina': return {
-        l1: "In cantina, una cassa di Franciacorta è stata spostata. Dentro, avvolta in un tovagliolo ricamato con agrifogli, la <b>fiala vuota</b> della tossina. Il custode giura che alle 22:30 la cassa era al suo posto.",
-        l2: ACC[g.acc[g.M]].trace
+        l1: "In <b>Bagno</b>, nascosta dietro il mobiletto sotto il lavandino (accanto al cesto della biancheria), è spuntata una <b>fiala vuota</b> della tossina, avvolta in un tovagliolo natalizio ricamato con agrifogli. Alle 22:30 il bagno era stato appena riordinato.",
+        l2: ACC[g.acc[g.M]].trace.replace('cesto dei panni in lavanderia', 'mobiletto del bagno').replace('cesto della biancheria', 'mobiletto del bagno')
       };
       case 'biglietto': return {
-        l1: "Trovato nella tasca del cappotto di <b>" + nm(g.F) + "</b>: un biglietto d'auguri natalizio con una renna stampata, testo dattiloscritto. «Alle 23:15, quando si spegne tutto, il conto con Lorenzo è chiuso. — " + CHARS[g.F].ini + "»",
-        l2: "La stampante dello studio ha registrato la stampa di questo documento alle <b>23:31</b>, sedici minuti DOPO il malore. Tra le fibre della carta: un filo di <b>velluto " + g.col[g.A] + "</b>."
+        l1: "Trovato sul <b>Terrazzo</b>, incastrato sotto un posacenere al riparo dalla neve (proprio nell'angolo dove aveva sostato <b>" + nm(g.F) + "</b>): un biglietto d'auguri natalizio con una renna stampata. «Alle 23:15, quando salta la luce, il conto con Lorenzo è chiuso. — " + CHARS[g.F].ini + "»",
+        l2: "La coda di stampa Wi-Fi della casa mostra che questo biglietto è stato stampato alle <b>23:31</b>, sedici minuti DOPO il malore, ed è ancora asciutto nonostante la bufera. Tra le fibre del cartoncino: un filo di <b>velluto " + g.col[g.A] + "</b>."
       };
     }
   }
@@ -325,9 +321,9 @@
       M: M, A: A, motive: g.mot[M], F: g.F,
       lines: [
         "🔪 Assassin" + (CHARS[M].g === 'f' ? 'a' : 'o') + ": <b>" + nm(M) + "</b> — movente: " + MOT[g.mot[M]].label + " (" + G(M, MOT[g.mot[M]].them) + ").",
-        "🕯️ Complice: <b>" + nm(A) + "</b> — ha abbassato il quadro alle 23:14 e ha stampato il biglietto falso alle 23:31.",
-        "🧪 Veicolo del veleno: " + VECTOR[g.L].v + ", somministrato tra 22:40 e 22:50. Il blackout serviva solo a sostituire il calice e a spostare l'attenzione sulle 23:15.",
-        "❄️ Pista fredda: il biglietto firmato da <b>" + nm(g.F) + "</b> è falso (stampato dopo il malore, e parla delle 23:15 quando il veleno era già in circolo).",
+        "🕯️ Complice: <b>" + nm(A) + "</b> — ha staccato il quadro elettrico in lavanderia alle 23:14 e ha piazzato il biglietto falso sul terrazzo alle 23:31.",
+        "🧪 Veicolo del veleno: " + VECTOR[g.L].v + ", somministrato tra 22:40 e 22:50 (" + LOC[g.L].at + "). La fiala è stata nascosta in bagno; il blackout serviva solo a sostituire il calice in salone.",
+        "❄️ Pista fredda: il biglietto sul terrazzo firmato da <b>" + nm(g.F) + "</b> è falso (stampato alle 23:31 dopo il malore, e parla delle 23:15 quando il veleno era già in circolo).",
         "🧩 Deduzione — presenti " + LOC[g.L].at + " alle 22:40–50: " + names(S1) + ". Movente «" + MOT[g.mot[M]].label + "»: " + names(S2) + ". Traccia sulla fiala («" + ACC[g.acc[M]].label + "»): " + names(S3) + ". Unica intersezione: " + nm(M) + ".",
         "🧩 Complice — velluto " + g.col[A] + ": " + names(T1) + ". Tutti hanno un alibi confermato tranne " + nm(A) + ", che diceva di essere " + LOC[g.Y].at + " con " + nm(M) + ": ma chi era davvero lì (" + names(g.act.filter(function (x) { return g.inn.indexOf(x) >= 0 && g.pos2[x] === g.Y; })) + ") non li ha mai visti."
       ]
