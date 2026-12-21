@@ -4,6 +4,20 @@ Cena con delitto interattiva per **8–10 giocatori** a tema **Capodanno / Natal
 
 **🌐 Gioca subito online:** https://cucinaaaa-bit.github.io/villa-mezzanotte/
 
+## 📄 Manuali PDF pronti da stampare + Busta Soluzione con Password
+
+Nella cartella [`pdf/`](pdf/) (e anche pubblicati online su GitHub Pages) trovi tutto già impaginato in A4:
+
+- **Manuale Ufficiale & Kit QR Code (Zero Spoiler — 8 pagine A4)**:
+  - [Manuale_Villa_Mezzanotte_VILLA-3112-10.pdf](pdf/Manuale_Villa_Mezzanotte_VILLA-3112-10.pdf) (10 giocatori)
+  - [Manuale_Villa_Mezzanotte_VILLA-3112-9.pdf](pdf/Manuale_Villa_Mezzanotte_VILLA-3112-9.pdf) (9 giocatori)
+  - [Manuale_Villa_Mezzanotte_VILLA-3112-8.pdf](pdf/Manuale_Villa_Mezzanotte_VILLA-3112-8.pdf) (8 giocatori)
+- **Dossier Soluzione Cifrato con Password (`MEZZANOTTE`)**:
+  - [Soluzione_Segreta_VILLA-3112-10_PROTETTA.pdf](pdf/Soluzione_Segreta_VILLA-3112-10_PROTETTA.pdf)
+  - [Soluzione_Segreta_VILLA-3112-9_PROTETTA.pdf](pdf/Soluzione_Segreta_VILLA-3112-9_PROTETTA.pdf)
+  - [Soluzione_Segreta_VILLA-3112-8_PROTETTA.pdf](pdf/Soluzione_Segreta_VILLA-3112-8_PROTETTA.pdf)
+  - Busta Sigillata Web (protetta da password): https://cucinaaaa-bit.github.io/villa-mezzanotte/soluzione.html
+
 ---
 
 ## ✨ Caratteristiche principali

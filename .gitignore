@@ -2,3 +2,4 @@
 __pycache__/
 *.pyc
 qr-kit/
+src/html2pdf
