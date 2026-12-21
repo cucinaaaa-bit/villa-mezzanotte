@@ -76,6 +76,10 @@ main,header{position:relative;z-index:1}
 .nar-prog i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--blood),var(--gold));transition:width .25s linear}
 .chip-btn{background:#170c0c;border:1px solid var(--line);color:var(--gold);border-radius:99px;padding:5px 12px;font-size:.78rem;cursor:pointer}
 .chip-btn.on{background:var(--blood2);border-color:var(--blood);color:#fff}
+.sync-pill{display:inline-flex;align-items:center;gap:6px;padding:4px 11px;border-radius:99px;font-size:.75rem;background:#121f18;border:1px solid #1f5c3f;color:#9ef0c5}
+.sync-pill i{width:8px;height:8px;border-radius:50%;background:#2ee585;box-shadow:0 0 8px #2ee585;display:inline-block}
+.sync-pill.off{background:#211212;border-color:#5c2222;color:#d6a3a3}
+.sync-pill.off i{background:#ff5c64;box-shadow:none}
 .qr-card .cut{font-size:.68rem;color:#7a1c1c;border-top:1px dashed #b98a8a;margin-top:6px;padding-top:4px;letter-spacing:.5px;text-transform:uppercase}
 .qr-card .badge-act{display:inline-block;background:#5e070b;color:#fff;font-size:.68rem;padding:1px 7px;border-radius:99px;margin-bottom:4px;font-weight:700}
 .note-area{width:100%;min-height:84px;background:#0d0707;border:1px solid var(--line);color:var(--snow);border-radius:10px;padding:10px;font-family:inherit;font-size:.92rem;resize:vertical}
@@ -104,6 +108,7 @@ main,header{position:relative;z-index:1}
   <div class="topbar">
     <button id="introVoiceTop" class="chip-btn" type="button">🎙️ Voce Introduzione</button>
     <button id="musicBtn" class="chip-btn" type="button">🔔 Carillon Horror: OFF</button>
+    <span id="syncBadge" class="sync-pill off hidden"><i></i><span id="syncTxt">Locale</span></span>
   </div>
 </header>
 <div id="scanModal" class="hidden noprint">
@@ -138,9 +143,9 @@ var ACTS=[{n:1,name:'Atto I — Aperitivo',min:25,txt:'Lettura del caso, briefin
           {n:3,name:'Atto III — Dolce e mezzanotte',min:20,txt:'Si apre l’ultimo QR sul TERRAZZO («Il biglietto»). Arringhe da 60 secondi, voto nell’urna, rottura del sigillo prima del brindisi.'}];
 var st=load(), G=null, tab='caso', shieldTimer=null, tick=null;
 
-function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}}
+function load(){try{var o=JSON.parse(localStorage.getItem(KEY))||{};if(!o.cid){o.cid=Math.random().toString(36).slice(2,10);localStorage.setItem(KEY,JSON.stringify(o))}return o}catch(e){return{cid:'c'+Date.now()}}}
 function save(){localStorage.setItem(KEY,JSON.stringify(st))}
-function gs(){if(!st.games)st.games={};if(!st.games[st.code])st.games[st.code]={unl:{},act:1,end:null,rem:null,urna:{votes:{},closed:false},broken:false};return st.games[st.code]}
+function gs(){if(!st.games)st.games={};if(!st.games[st.code])st.games[st.code]={unl:{},act:1,end:null,rem:null,urna:{votes:{},closed:false},broken:false,claims:{},ts:0};var g=st.games[st.code];if(!g.claims)g.claims={};return g}
 function $(s){return document.querySelector(s)}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
 function toast(m){var t=document.createElement('div');t.className='toast';t.innerHTML=m;document.body.appendChild(t);setTimeout(function(){t.remove()},2600)}
@@ -266,13 +271,121 @@ function openScanner(){
   }).catch(function(){stopScan();toast('Permesso fotocamera negato: usa l’app Fotocamera o il codice scritto.')});
 }
 
+// ---------- LIVE MULTIPLAYER SYNC (Ibrido: ntfy SSE/JSON relay + fallback offline automatico) ----------
+var syncES=null,syncTopic=null,syncOnline=false,seenMsg={};
+function roomTopic(code){
+  // Canale univoco derivato dal codice partita (nessuno spoiler, 12h di memoria per chi entra dopo)
+  var h=2166136261;
+  for(var i=0;i<code.length;i++){h^=code.charCodeAt(i);h=Math.imul(h,16777619)}
+  return 'vm_capodanno_'+code.toLowerCase().replace(/[^a-z0-9]/g,'')+'_'+((h>>>0).toString(36));
+}
+function updateSyncBadge(){
+  var b=$('#syncBadge'),tx=$('#syncTxt');
+  if(!b||!tx)return;
+  if(!st.code){b.classList.add('hidden');return}
+  b.classList.remove('hidden');
+  var nOnline=Object.keys(gs().claims||{}).length;
+  b.classList.toggle('off',!syncOnline);
+  tx.textContent=syncOnline?('Live Sync'+(nOnline?' · '+nOnline+' in stanza':'')):'Modalità Locale';
+}
+function sendSync(payload){
+  if(!st.code)return;
+  payload.cid=st.cid;payload.ts=Date.now();
+  try{
+    fetch('https://ntfy.sh/'+roomTopic(st.code),{method:'POST',body:JSON.stringify(payload),keepalive:true}).catch(function(){});
+  }catch(e){}
+}
+function isSafeToRerender(){
+  // Non ridisegnare il DOM mentre l'utente sta scrivendo nel taccuino, digitando un PIN o leggendo il briefing aperto
+  var ae=document.activeElement;
+  if(ae&&(ae.tagName==='INPUT'||ae.tagName==='TEXTAREA'||ae.tagName==='SELECT'))return false;
+  var br=$('#brief');
+  if(br&&!br.classList.contains('hidden'))return false;
+  return true;
+}
+function applySyncEvent(ev,isHistory){
+  if(!st.code||!G||!ev||!ev.t)return;
+  var g=gs(),changed=false,fromOther=ev.cid!==st.cid;
+  if(ev.t==='clue1'&&ev.k){
+    if(!g.unl[ev.k]){
+      g.unl[ev.k]=1;changed=true;
+      if(fromOther&&!isHistory){
+        var cl=VM.CLUES.filter(function(c){return c.k===ev.k})[0];
+        if(cl){toast('📡 '+(ev.who||'Un ospite')+' ha trovato: '+cl.title+'!');if(navigator.vibrate)navigator.vibrate([120,60,120])}
+      }
+    }
+  }else if(ev.t==='timer'){
+    if(!g.ts||ev.ts>=g.ts){
+      g.ts=ev.ts;g.act=ev.act||g.act;g.end=ev.end||null;g.rem=ev.rem!=null?ev.rem:null;changed=true;
+      if(tab==='caso')runTimer();
+    }
+  }else if(ev.t==='claim'&&ev.r!=null){
+    if(g.claims[ev.r]!==ev.cid){g.claims[ev.r]=ev.cid;changed=true}
+  }else if(ev.t==='unclaim'&&ev.r!=null){
+    if(g.claims[ev.r]===ev.cid){delete g.claims[ev.r];changed=true}
+  }else if(ev.t==='vote'&&ev.vt!=null&&ev.v){
+    var prev=g.urna.votes[ev.vt];
+    if(!prev||prev.m!==ev.v.m||prev.a!==ev.v.a||prev.mot!==ev.v.mot){
+      g.urna.votes[ev.vt]=ev.v;changed=true;
+      if(fromOther&&!isHistory)toast('⚱️ Nuovo voto deposto nell’Urna ('+Object.keys(g.urna.votes).length+'/'+G.n+')');
+    }
+  }else if(ev.t==='close_urna'){
+    if(!g.urna.closed){g.urna.closed=true;changed=true;if(fromOther&&!isHistory)toast('⚱️ L’Urna è stata chiusa!')}
+  }else if(ev.t==='seal'){
+    if(!g.broken){
+      g.broken=true;changed=true;
+      if(fromOther&&!isHistory){tab='urna';toast('🩸 IL SIGILLO È STATO ROTTO!');if(navigator.vibrate)navigator.vibrate([150,80,350])}
+    }
+  }
+  if(changed){
+    save();updateSyncBadge();
+    if(!isHistory&&(isSafeToRerender()||ev.t==='seal'))render();
+  }
+}
+function connectSync(){
+  if(!st.code){disconnectSync();return}
+  var topic=roomTopic(st.code);
+  if(syncTopic===topic&&syncES)return;
+  disconnectSync();
+  syncTopic=topic;
+  // 1) Scarica lo storico recente della stanza (per chi entra 2 minuti dopo o ricarica la pagina)
+  fetch('https://ntfy.sh/'+topic+'/json?poll=1&since=12h').then(function(r){return r.text()}).then(function(txt){
+    txt.split('\n').forEach(function(line){
+      if(!line.trim())return;
+      try{var m=JSON.parse(line);if(m.id)seenMsg[m.id]=1;if(m.event==='message'&&m.message)applySyncEvent(JSON.parse(m.message),true)}catch(e){}
+    });
+    save();if(isSafeToRerender())render();
+  }).catch(function(){});
+  // 2) Apri stream live SSE per ricevere istantaneamente indizi, timer, voti e sigillo
+  if(window.EventSource){
+    try{
+      syncES=new EventSource('https://ntfy.sh/'+topic+'/sse');
+      syncES.onopen=function(){syncOnline=true;updateSyncBadge();if(st.role!=null)sendSync({t:'claim',r:st.role})};
+      syncES.onerror=function(){syncOnline=false;updateSyncBadge()};
+      syncES.onmessage=function(e){
+        try{
+          var m=JSON.parse(e.data);
+          if(m.id&&seenMsg[m.id])return;
+          if(m.id)seenMsg[m.id]=1;
+          if(m.event==='message'&&m.message)applySyncEvent(JSON.parse(m.message),false);
+        }catch(err){}
+      };
+    }catch(err){syncOnline=false;updateSyncBadge()}
+  }
+}
+function disconnectSync(){
+  if(syncES){try{syncES.close()}catch(e){}syncES=null}
+  syncTopic=null;syncOnline=false;updateSyncBadge();
+}
+
 // ---------- deep link ----------
 function handleHash(){
   var h=location.hash.replace(/^#/,'');if(!h)return;
   var p={};h.split('&').forEach(function(kv){var a=kv.split('=');p[a[0]]=decodeURIComponent(a[1]||'')});
   if(p.g&&VM.parseCode(p.g)){var c=VM.normCode(p.g);if(st.code!==c){st.code=c;st.role=null}}
   if(p.r!==undefined&&st.code){var r=+p.r;
-    if(st.role!=null&&st.role!==r){if(confirm('Questo telefono è già associato a '+VM.CHARS[st.role].name+'. Passare a '+VM.CHARS[r].name+'?'))st.role=r}else st.role=r;tab='ruolo'}
+    if(st.role!=null&&st.role!==r){if(confirm('Questo telefono è già associato a '+VM.CHARS[st.role].name+'. Passare a '+VM.CHARS[r].name+'?')){sendSync({t:'unclaim',r:st.role});st.role=r}}else st.role=r;
+    gs().claims[st.role]=st.cid;sendSync({t:'claim',r:st.role});tab='ruolo'}
   save();
   if(p.k&&st.code){setTimeout(function(){tryCode(p.k)},300);tab='indizi'}
   history.replaceState(null,'',location.pathname+location.search);
@@ -281,8 +394,9 @@ function handleHash(){
 // ---------- render ----------
 function render(){
   var app=$('#app');
-  if(!st.code){$('#nav').classList.add('hidden');app.innerHTML=viewSetup();bindSetup();return}
+  if(!st.code){disconnectSync();$('#nav').classList.add('hidden');app.innerHTML=viewSetup();bindSetup();return}
   try{G=VM.generate(st.code)}catch(e){st.code=null;save();toast(e.message);return render()}
+  connectSync();updateSyncBadge();
   $('#nav').classList.remove('hidden');
   document.querySelectorAll('#nav button').forEach(function(b){b.classList.toggle('on',b.dataset.t===tab)});
   var v={caso:viewCaso,ruolo:viewRuolo,indizi:viewIndizi,cast:viewCast,urna:viewUrna,qr:viewQR}[tab];
@@ -335,9 +449,10 @@ function viewCaso(){
 }
 
 function viewRuolo(){
+  var g=gs();
   if(st.role==null||G.act.indexOf(st.role)<0){
-    return '<div class="card"><div class="drip"></div><h2>🎭 Chi sei stanotte?</h2><p class="muted">Scegli il personaggio del tuo segnaposto. Una volta scelto, questo telefono resta legato a lui.</p>'+
-    G.act.map(function(i){var c=VM.CHARS[i];return '<button class="vote-opt" data-role="'+i+'"><b>'+esc(c.name)+'</b><br><span class="small muted">'+esc(c.role)+'</span></button>'}).join('')+'</div>';
+    return '<div class="card"><div class="drip"></div><h2>🎭 Chi sei stanotte?</h2><p class="muted">Scegli il personaggio del tuo segnaposto (o inquadra il QR sul tuo piatto).</p>'+
+    G.act.map(function(i){var c=VM.CHARS[i],taken=g.claims[i]&&g.claims[i]!==st.cid;return '<button class="vote-opt" data-role="'+i+'"><b>'+esc(c.name)+'</b>'+(taken?' <span class="pill red">già preso</span>':'')+'<br><span class="small muted">'+esc(c.role)+'</span></button>'}).join('')+'</div>';
   }
   var c=VM.CHARS[st.role];
   return '<div class="card"><div class="drip"></div><h2>'+esc(c.name)+'</h2><p class="muted">'+esc(c.role)+'</p>'+
@@ -371,7 +486,10 @@ function tryCode(raw){
   VM.CLUES.forEach(function(c){if(G.codes[c.k]===code)hit=c});
   if(!hit){toast('❌ Codice sconosciuto');return}
   if(hit.act>g.act&&!confirm('Questo indizio appartiene all’Atto '+hit.act+'. Il master ha detto di aprirlo?'))return;
-  if(!g.unl[hit.k])g.unl[hit.k]=1;save();tab='indizi';render();toast('📂 '+hit.title+' sbloccato');
+  if(!g.unl[hit.k])g.unl[hit.k]=1;
+  save();
+  sendSync({t:'clue1',k:hit.k,who:st.role!=null?VM.CHARS[st.role].name:'Un ospite'});
+  tab='indizi';render();toast('📂 '+hit.title+' sbloccato per tutto il tavolo!');
 }
 
 function viewCast(){
@@ -381,17 +499,20 @@ function viewCast(){
 }
 
 function viewUrna(){
-  var g=gs(),u=g.urna,voters=Object.keys(u.votes).length;
+  var g=gs(),u=g.urna,voters=Object.keys(u.votes).length,myVoted=st.role!=null&&!!u.votes[st.role];
   if(g.broken)return viewSigillo();
-  var h='<div class="card"><div class="drip"></div><h2>⚱️ L’urna</h2><p class="muted small">Usate <b>un solo telefono</b> e passatelo di mano: ognuno vota in segreto. Poi si chiude l’urna e si rompe il sigillo.</p><p>Voti raccolti: <b>'+voters+' / '+G.n+'</b></p>';
+  var h='<div class="card"><div class="drip"></div><h2>⚱️ L’urna</h2><p class="muted small">📡 <b>Live Sync attivo:</b> ognuno può votare in segreto direttamente <b>dal proprio smartphone</b> (oppure potete votare anche da un telefono solo scegliendo il nome dal menu).</p><p>Voti raccolti a tavola: <b>'+voters+' / '+G.n+'</b></p>';
   if(!u.closed){
-    h+='<label class="small muted">Chi sta votando?</label><select id="voter"><option value="">— scegli —</option>'+G.act.filter(function(i){return !u.votes[i]}).map(function(i){return '<option value="'+i+'">'+esc(VM.CHARS[i].name)+'</option>'}).join('')+'</select>'+
-    '<div id="vform" class="hidden">'+
+    if(myVoted)h+='<p class="gold small">✅ Hai già deposto il tuo voto come <b>'+esc(VM.CHARS[st.role].name)+'</b>. Aspetta gli altri ospiti (o fai votare qui sotto chi ha il telefono scarico).</p>';
+    var avail=G.act.filter(function(i){return !u.votes[i]});
+    var pre=(st.role!=null&&!u.votes[st.role])?String(st.role):'';
+    h+='<label class="small muted">Chi sta votando?</label><select id="voter"><option value="">— scegli —</option>'+avail.map(function(i){return '<option value="'+i+'"'+(String(i)===pre?' selected':'')+'>'+esc(VM.CHARS[i].name)+(i===st.role?' (tu)':'')+'</option>'}).join('')+'</select>'+
+    '<div id="vform" class="'+(pre!==''?'':'hidden')+'">'+
     '<h3>🔪 Assassino</h3>'+G.act.map(function(i){return '<button class="vote-opt" data-f="m" data-v="'+i+'">'+esc(VM.CHARS[i].name)+'</button>'}).join('')+
     '<h3>🕯️ Complice</h3>'+G.act.map(function(i){return '<button class="vote-opt" data-f="a" data-v="'+i+'">'+esc(VM.CHARS[i].name)+'</button>'}).join('')+
     '<h3>💼 Movente</h3>'+VM.MOTK.map(function(k){return '<button class="vote-opt" data-f="mot" data-v="'+k+'">'+VM.MOT[k].label+'</button>'}).join('')+
-    '<div style="height:10px"></div><button id="castVote" style="width:100%">Deponi il voto</button></div>'+
-    '<div style="height:12px"></div><button id="closeUrna" class="sec" style="width:100%" '+(voters?'':'disabled')+'>Chiudi l’urna</button>';
+    '<div style="height:10px"></div><button id="castVote" style="width:100%">Deponi il voto segreto</button></div>'+
+    '<div style="height:12px"></div><button id="closeUrna" class="sec" style="width:100%" '+(voters?'':'disabled')+'>Chiudi l’urna per tutti ('+voters+'/'+G.n+')</button>';
   }else{
     var tm={},ta={};Object.keys(u.votes).forEach(function(k){var v=u.votes[k];tm[v.m]=(tm[v.m]||0)+1;ta[v.a]=(ta[v.a]||0)+1});
     h+='<h3>Più votati come assassino</h3>'+bars(tm,voters)+'<h3>Più votati come complice</h3>'+bars(ta,voters)+
@@ -437,17 +558,21 @@ function bind(){
     if($('#narPlay'))$('#narPlay').onclick=toggleIntroVoice;
     if($('#narRestart'))$('#narRestart').onclick=function(){stopIntroVoice(true)};
     if($('#narVoice'))$('#narVoice').onchange=function(){var was=introPlaying;stopIntroVoice(true);introVoiceFile=this.value;st.voiceFile=introVoiceFile;save();if(was)toggleIntroVoice()};
-    document.querySelectorAll('[data-act]').forEach(function(b){b.onclick=function(){g.act=+b.dataset.act;g.end=null;g.rem=null;save();render()}});
-    $('#tStart').onclick=function(){var ms=g.rem!=null?g.rem:ACTS[g.act-1].min*60000;g.end=Date.now()+ms;g.rem=null;save();runTimer()};
-    $('#tPause').onclick=function(){if(g.end){g.rem=Math.max(0,g.end-Date.now());g.end=null;save();runTimer()}};
-    $('#tReset').onclick=function(){g.end=null;g.rem=null;save();runTimer()};
-    $('#leave').onclick=function(){if(confirm('Uscire dalla partita '+st.code+'?')){st.code=null;st.role=null;save();render()}};
+    document.querySelectorAll('[data-act]').forEach(function(b){b.onclick=function(){g.act=+b.dataset.act;g.end=null;g.rem=null;g.ts=Date.now();save();sendSync({t:'timer',act:g.act,end:null,rem:null});render()}});
+    $('#tStart').onclick=function(){var ms=g.rem!=null?g.rem:ACTS[g.act-1].min*60000;g.end=Date.now()+ms;g.rem=null;g.ts=Date.now();save();sendSync({t:'timer',act:g.act,end:g.end,rem:null});runTimer()};
+    $('#tPause').onclick=function(){if(g.end){g.rem=Math.max(0,g.end-Date.now());g.end=null;g.ts=Date.now();save();sendSync({t:'timer',act:g.act,end:null,rem:g.rem});runTimer()}};
+    $('#tReset').onclick=function(){g.end=null;g.rem=null;g.ts=Date.now();save();sendSync({t:'timer',act:g.act,end:null,rem:null});runTimer()};
+    $('#leave').onclick=function(){if(confirm('Uscire dalla partita '+st.code+'?')){if(st.role!=null)sendSync({t:'unclaim',r:st.role});st.code=null;st.role=null;save();render()}};
     runTimer();
   }
   if(tab==='ruolo'){
-    document.querySelectorAll('[data-role]').forEach(function(b){b.onclick=function(){var i=+b.dataset.role;if(confirm('Sei '+VM.CHARS[i].name+'?')){st.role=i;save();render()}}});
+    document.querySelectorAll('[data-role]').forEach(function(b){b.onclick=function(){
+      var i=+b.dataset.role,taken=g.claims[i]&&g.claims[i]!==st.cid;
+      var msg=taken?(VM.CHARS[i].name+' risulta già scelto su un altro telefono! Vuoi prenderlo comunque su questo dispositivo?'):('Confermi di essere '+VM.CHARS[i].name+'?');
+      if(confirm(msg)){st.role=i;g.claims[i]=st.cid;save();sendSync({t:'claim',r:i});render()}
+    }});
     if($('#reveal'))$('#reveal').onclick=function(){$('#shield').classList.add('hidden');var br=$('#brief');br.innerHTML=briefHtml();br.classList.remove('hidden');$('#hide').onclick=hideBrief;clearTimeout(shieldTimer);shieldTimer=setTimeout(hideBrief,60000)};
-    if($('#chRole'))$('#chRole').onclick=function(){if(confirm('Cambiare personaggio su questo telefono?')){st.role=null;save();render()}};
+    if($('#chRole'))$('#chRole').onclick=function(){if(confirm('Cambiare personaggio su questo telefono?')){var old=st.role;if(old!=null){delete g.claims[old];sendSync({t:'unclaim',r:old})}st.role=null;save();render()}};
   }
   if(tab==='indizi'){
     $('#codeBtn').onclick=function(){tryCode($('#code').value)};
@@ -462,9 +587,11 @@ function bind(){
     if($('#voter'))$('#voter').onchange=function(){cur={};$('#vform').classList.toggle('hidden',!this.value);document.querySelectorAll('.vote-opt').forEach(function(x){x.classList.remove('sel')})};
     document.querySelectorAll('.vote-opt[data-f]').forEach(function(b){b.onclick=function(){var f=b.dataset.f;document.querySelectorAll('.vote-opt[data-f="'+f+'"]').forEach(function(x){x.classList.remove('sel')});b.classList.add('sel');cur[f]=f==='mot'?b.dataset.v:+b.dataset.v}});
     if($('#castVote'))$('#castVote').onclick=function(){var vt=$('#voter').value;if(vt===''||cur.m==null||cur.a==null||!cur.mot)return toast('Completa tutte e tre le scelte');
-      if(cur.m===cur.a)return toast('Assassino e complice devono essere diversi');g.urna.votes[vt]={m:cur.m,a:cur.a,mot:cur.mot};save();render();toast('⚱️ Voto deposto. Passa il telefono.')};
-    if($('#closeUrna'))$('#closeUrna').onclick=function(){if(confirm('Chiudere l’urna? Non si potrà più votare.')){g.urna.closed=true;save();render()}};
-    if($('#breakSeal'))$('#breakSeal').onclick=function(){if(VM.normCode($('#seal').value)!=='MEZZANOTTE')return toast('Parola errata');g.broken=true;save();render();if(navigator.vibrate)navigator.vibrate([100,80,300])};
+      if(cur.m===cur.a)return toast('Assassino e complice devono essere diversi');
+      var voteObj={m:cur.m,a:cur.a,mot:cur.mot};
+      g.urna.votes[vt]=voteObj;save();sendSync({t:'vote',vt:+vt,v:voteObj});render();toast('⚱️ Voto inviato in diretta all’Urna!')};
+    if($('#closeUrna'))$('#closeUrna').onclick=function(){if(confirm('Chiudere l’urna per tutti i telefoni? Non si potrà più votare.')){g.urna.closed=true;save();sendSync({t:'close_urna'});render()}};
+    if($('#breakSeal'))$('#breakSeal').onclick=function(){if(VM.normCode($('#seal').value)!=='MEZZANOTTE')return toast('Parola errata');g.broken=true;save();sendSync({t:'seal'});render();if(navigator.vibrate)navigator.vibrate([100,80,300])};
   }
   if(tab==='qr'){
     $('#saveBase').onclick=function(){var v=$('#base').value.trim();if(v&&!/^https?:\/\//.test(v))return toast('L’URL deve iniziare con https://');if(v&&!/\/$/.test(v)&&!/\.html$/.test(v))v+='/';st.base=v;save();render();toast('URL salvato, QR rigenerati')};
