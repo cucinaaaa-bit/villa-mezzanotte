@@ -1,0 +1,53 @@
+# 🎄🩸 L'ultimo brindisi a Villa Mezzanotte — *Edizione Natale di Sangue*
+
+Cena con delitto interattiva per **8–10 giocatori** a tema **Capodanno / Natale Horror**, progettata per essere giocata con gli **smartphone** e **QR Code fisici** sparsi per casa, in modalità **100% Blind Mode (Zero Spoiler)**: anche chi organizza, stampa i QR e nasconde gli indizi **non conosce l'assassino né il complice** e può giocare insieme agli altri!
+
+**🌐 Gioca subito online:** https://cucinaaaa-bit.github.io/villa-mezzanotte/
+
+---
+
+## ✨ Caratteristiche principali
+
+- **🕯️ Blind Mode Deterministico (Zero Server)**: inserendo lo stesso Codice Partita (es. `VILLA-3112-10`), ogni telefono genera localmente lo stesso identico mistero matematicamente risolvibile (1 Assassino + 1 Complice consapevole + 1 Pista Fredda + rete di alibi a finestra + dress code incrociati).
+- **🎄🩸 Estetica & Audio Natale Horror**: lucine di Natale tremolanti con lampadine bruciate, neve che cade, rosso sangue & verde abete, e **Carillon Horror sintetizzato** (*Stille Nacht* leggermente stonata in Web Audio API, zero file esterni).
+- **▦ Kit completo QR Code integrato (16 QR Code per 10 giocatori)**:
+  - **1 QR Cartello d'Ingresso** (centro tavola)
+  - **8–10 QR Segnaposto** (aprono direttamente il telefono dell'ospite sul suo personaggio + dress code)
+  - **5 QR Indizi** da ritagliare e nascondere per casa (quadro elettrico, bottiglie di vino, cappotti, bicchieri, caricabatterie)
+- **🔐 Prove a Doppio Fondo + Economia dei PIN**: ogni QR sblocca il 1° livello della prova; il 2° fondo decisivo richiede un **PIN a 4 cifre** le cui due metà (`XX` + `YY`) sono distribuite nei briefing segreti degli innocenti, costringendo a scambi, alleanze e ricatti.
+- **🎁 Scudo Privacy & Taccuino**: il briefing segreto resta coperto finché non premi *"Scarta il pacco"* e si richiude da solo dopo 60 secondi; ogni giocatore ha anche un taccuino privato salvato in locale.
+- **⚱️ Urna & Rottura del Sigillo a Mezzanotte**: votazione segreta a passaggio di telefono (Assassino + Complice + Movente) e sblocco finale con parola d'ordine `MEZZANOTTE`.
+
+---
+
+## 🚀 Come preparare la serata (senza spoilerarti nulla!)
+
+1. **Apri la Web App pubblicata su GitHub Pages** dal tuo computer o smartphone.
+2. Nella schermata iniziale scegli il numero di invitati (**8, 9 o 10**) e premi **"🩸 Crea partita & Genera tutti i QR Code"**.
+3. L'app ti porta direttamente nella scheda **▦ QR**:
+   - Se la stai aprendo dal link `https://<tuo-username>.github.io/villa-mezzanotte/`, l'URL pubblico è **già rilevato in automatico**!
+   - Premi **🖨️ Stampa / Salva PDF** (oppure **📦 Scarica Kit QR (.html)**).
+4. **Ritaglia i talloncini** (nessuno di essi contiene spoiler!):
+   - Metti il **Cartello d'Ingresso** al centro del tavolo.
+   - Metti i **Segnaposto** sui piatti (se volete, comunicate prima agli ospiti il **Dress code** scritto sul loro segnaposto!).
+   - Nascondi i **5 QR Indizi** nei punti suggeriti sul talloncino:
+     - **Atto I** → *Il calice* (vicino ai bicchieri / zona aperitivo)
+     - **Atto II** → *Il quadro elettrico*, *La chat cancellata*, *La cassa in cantina*
+     - **Atto III** → *Il biglietto* (nella tasca di un cappotto all'ingresso)
+
+---
+
+## 🛠️ Sviluppo locale & Script inclusi
+
+Il progetto è auto-contenuto e non richiede `npm` o dipendenze esterne:
+
+- `src/engine.js` — Generatore deterministico del caso e verificatore formale di risolvibilità (`VM.verify`).
+- `src/app.html` — Interfaccia mobile-first Natale Horror, scanner QR, carillon Web Audio e layout di stampa `@media print`.
+- `src/qrcode.js` — Libreria QR SVG offline.
+- `build.py` — Assembla tutto in un singolo file autonomo `index.html` e `docs/index.html`.
+- `generate_qr_kit.py` — Genera da riga di comando il foglio QR stampabile + tutti i file `.svg` singoli:
+
+```bash
+python3 build.py
+python3 generate_qr_kit.py --code VILLA-3112-10 --url "https://TUO-USERNAME.github.io/villa-mezzanotte/"
+```

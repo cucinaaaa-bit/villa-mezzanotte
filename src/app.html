@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0a0505">
+<title>L'ultimo brindisi a Villa Mezzanotte — Natale di Sangue</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Creepster&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0505;--card:#160b0b;--card2:#1d1010;--blood:#a10f16;--blood2:#5e070b;--pine:#0f3b2c;--pine2:#1b5e45;--gold:#d4af5a;--snow:#f3ece4;--muted:#a99a8f;--line:#3a1f1f}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--snow);font-family:Inter,system-ui,sans-serif;font-size:16px;line-height:1.5}
+body{background:radial-gradient(ellipse at top,#2a0c0e 0%,#0a0505 55%) fixed;min-height:100vh;padding-bottom:84px}
+h1,h2,h3{font-family:'Cormorant Garamond',Georgia,serif;margin:.2em 0}
+.title{font-family:Creepster,'Cormorant Garamond',serif;color:var(--blood);font-size:2.3rem;line-height:1.05;text-align:center;text-shadow:0 0 18px #ff1a2a55,0 2px 0 #000;letter-spacing:1px;animation:flicker 6s infinite}
+.subtitle{text-align:center;color:var(--gold);font-family:'Cormorant Garamond',serif;font-style:italic;font-size:1.15rem;margin-top:-4px}
+@keyframes flicker{0%,19%,21%,62%,64%,100%{opacity:1}20%,63%{opacity:.35}}
+header{padding:18px 14px 6px;position:relative}
+main{max-width:720px;margin:0 auto;padding:0 14px}
+.card{background:linear-gradient(180deg,var(--card2),var(--card));border:1px solid var(--line);border-radius:14px;padding:16px;margin:14px 0;box-shadow:0 6px 24px #0008;position:relative;overflow:hidden}
+.card::before{content:"";position:absolute;left:0;top:0;right:0;height:3px;background:repeating-linear-gradient(90deg,var(--blood) 0 14px,var(--snow) 14px 20px,var(--pine2) 20px 34px,var(--snow) 34px 40px)}
+.drip{position:absolute;top:0;right:18px;width:8px;height:26px;background:var(--blood);border-radius:0 0 8px 8px;opacity:.85}
+.drip::after{content:"";position:absolute;left:-3px;bottom:-6px;width:14px;height:14px;background:var(--blood);border-radius:50%}
+.muted{color:var(--muted)}.gold{color:var(--gold)}.red{color:#ff4d55}.small{font-size:.86rem}
+button,.btn{background:var(--blood);color:#fff;border:0;border-radius:10px;padding:12px 16px;font-weight:600;font-size:1rem;cursor:pointer;font-family:inherit}
+button.sec{background:var(--pine)}button.ghost{background:transparent;border:1px solid var(--line);color:var(--snow)}
+button:disabled{opacity:.4}
+input,select{width:100%;background:#0d0707;border:1px solid var(--line);color:var(--snow);border-radius:10px;padding:12px;font-size:1rem;font-family:inherit;text-transform:none}
+input.code{text-transform:uppercase;letter-spacing:2px;font-weight:600;text-align:center}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+nav{position:fixed;bottom:0;left:0;right:0;background:#0d0606f2;border-top:1px solid var(--line);display:flex;justify-content:space-around;padding:6px 4px calc(6px + env(safe-area-inset-bottom));z-index:20;backdrop-filter:blur(6px)}
+nav button{background:none;color:var(--muted);font-size:.7rem;padding:4px 2px;display:flex;flex-direction:column;align-items:center;gap:1px;flex:1}
+nav button span{font-size:1.35rem}
+nav button.on{color:var(--gold)}
+.sec-blk{border-left:3px solid var(--line);padding:4px 0 4px 12px;margin:12px 0}
+.sec-blk.guilty{border-color:var(--blood)}.sec-blk.cover{border-color:#7a3d9e}.sec-blk.innocent{border-color:var(--pine2)}.sec-blk.truth{border-color:var(--gold)}.sec-blk.gossip{border-color:#4a7aa8}.sec-blk.pins{border-color:#c47a2c}
+.sec-blk h3{font-size:1.2rem}.sec-blk p{margin:.35em 0}
+.shield{text-align:center;padding:34px 10px;border:1px dashed var(--blood);border-radius:12px;background:repeating-linear-gradient(45deg,#1a0a0a 0 10px,#140808 10px 20px)}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.75rem;background:var(--pine);color:#d9f2e6;margin-right:4px}
+.pill.red{background:var(--blood2);color:#ffd5d7}.pill.gold{background:#4a3a14;color:#f7e3ad}
+.clue-l1{margin:10px 0;padding:10px;background:#0f0808;border-radius:10px}
+.clue-l2{margin:10px 0;padding:10px;background:#1a0d06;border:1px solid #6b4a1a;border-radius:10px}
+.timer{font-family:'Cormorant Garamond',serif;font-size:3.2rem;text-align:center;color:var(--gold);font-weight:700;letter-spacing:2px}
+.timer.late{color:#ff4d55;animation:flicker 1.2s infinite}
+.cast-item{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.cast-item:last-child{border:0}
+.av{width:42px;height:42px;border-radius:50%;flex:0 0 42px;display:flex;align-items:center;justify-content:center;font-weight:700;font-family:'Cormorant Garamond',serif;font-size:1.1rem;border:2px solid var(--gold)}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#000;border:1px solid var(--gold);padding:10px 16px;border-radius:10px;z-index:50;max-width:90%;text-align:center}
+.hidden{display:none!important}
+.qr-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px}
+.qr-card{background:#fff;color:#111;border-radius:12px;padding:12px;text-align:center;border:3px double #8b0000;page-break-inside:avoid;break-inside:avoid}
+.qr-card svg{width:100%;height:auto;max-width:200px}
+.qr-card h4{margin:4px 0 0;font-family:'Cormorant Garamond',serif;font-size:1.15rem;color:#5e070b}
+.qr-card .k{font-family:monospace;font-weight:700;font-size:1rem;letter-spacing:1px}
+.qr-card .s{font-size:.75rem;color:#444}
+.vote-opt{display:block;width:100%;text-align:left;margin:4px 0;background:#120909;border:1px solid var(--line)}
+.vote-opt.sel{background:var(--blood2);border-color:var(--blood)}
+.bar{height:8px;background:var(--blood);border-radius:4px}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+#snow i{position:absolute;top:-10px;color:#fff;opacity:.55;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(110vh) translateX(30px)}}
+main,header{position:relative;z-index:1}
+.xmas-lights{display:flex;justify-content:center;gap:18px;padding:6px 0 2px;overflow:hidden}
+.xmas-lights b{width:10px;height:14px;border-radius:50% 50% 50% 50%/40% 40% 60% 60%;display:inline-block;position:relative;animation:bulb 2.4s infinite alternate}
+.xmas-lights b::before{content:"";position:absolute;top:-3px;left:2px;width:6px;height:3px;background:#2a2a2a;border-radius:2px}
+.xmas-lights b:nth-child(3n+1){background:#d91e2a;box-shadow:0 0 12px #ff2a3a;animation-delay:.2s}
+.xmas-lights b:nth-child(3n+2){background:#1b8a5a;box-shadow:0 0 12px #24c47e;animation-delay:.9s}
+.xmas-lights b:nth-child(3n){background:#e6b84c;box-shadow:0 0 12px #ffd269;animation-delay:1.5s}
+.xmas-lights b.dead{background:#1c1212!important;box-shadow:none!important;animation:deadbulb 5s infinite}
+@keyframes bulb{0%{opacity:.55;filter:brightness(.85)}100%{opacity:1;filter:brightness(1.25)}}
+@keyframes deadbulb{0%,92%,96%,100%{opacity:.25}93%,95%{opacity:.9;background:#ff1a2a;box-shadow:0 0 14px #ff1a2a}}
+.topbar{display:flex;justify-content:center;gap:8px;margin-top:8px}
+.chip-btn{background:#170c0c;border:1px solid var(--line);color:var(--gold);border-radius:99px;padding:5px 12px;font-size:.78rem;cursor:pointer}
+.chip-btn.on{background:var(--blood2);border-color:var(--blood);color:#fff}
+.qr-card .cut{font-size:.68rem;color:#7a1c1c;border-top:1px dashed #b98a8a;margin-top:6px;padding-top:4px;letter-spacing:.5px;text-transform:uppercase}
+.qr-card .badge-act{display:inline-block;background:#5e070b;color:#fff;font-size:.68rem;padding:1px 7px;border-radius:99px;margin-bottom:4px;font-weight:700}
+.note-area{width:100%;min-height:84px;background:#0d0707;border:1px solid var(--line);color:var(--snow);border-radius:10px;padding:10px;font-family:inherit;font-size:.92rem;resize:vertical}
+#scanModal{position:fixed;inset:0;background:#000d;z-index:60;display:flex;align-items:center;justify-content:center;padding:16px}
+#scanBox{background:var(--card);border:1px solid var(--gold);border-radius:14px;padding:14px;max-width:400px;width:100%;text-align:center}
+#scanVid{width:100%;border-radius:10px;background:#000;aspect-ratio:1/1;object-fit:cover}
+@media print{
+  body{background:#fff!important;color:#000;padding:0}
+  nav,header,#snow,.noprint,.toast,#scanModal{display:none!important}
+  main{max-width:none;padding:0}
+  .card{box-shadow:none;border:0;background:#fff;color:#000;padding:0;margin:0}
+  .card::before{display:none}
+  .qr-grid{grid-template-columns:repeat(3,1fr);gap:10px}
+  .qr-card{border:2px solid #5e070b;padding:10px}
+  .print-h{color:#5e070b!important;page-break-before:always;margin:10px 0 8px;border-bottom:2px solid #5e070b;padding-bottom:4px}
+  .print-h.first{page-break-before:auto}
+}
+</style>
+</head>
+<body>
+<div id="snow"></div>
+<header class="noprint">
+  <div class="xmas-lights" aria-hidden="true"><b></b><b></b><b class="dead"></b><b></b><b></b><b></b><b class="dead"></b><b></b><b></b><b></b></div>
+  <div class="title">L'ultimo brindisi<br>a Villa Mezzanotte</div>
+  <div class="subtitle">🎄 Edizione Natale di Sangue · Capodanno in Villa 🩸</div>
+  <div class="topbar">
+    <button id="musicBtn" class="chip-btn" type="button">🔔 Carillon Horror: OFF</button>
+  </div>
+</header>
+<div id="scanModal" class="hidden noprint">
+  <div id="scanBox">
+    <h3>📷 Inquadra il QR Code</h3>
+    <video id="scanVid" playsinline muted></video>
+    <p class="small muted" id="scanMsg">Punta la fotocamera sul segnaposto o sull’indizio.</p>
+    <button id="scanClose" class="ghost" style="width:100%">Chiudi</button>
+  </div>
+</div>
+<main id="app"></main>
+<nav id="nav" class="hidden">
+  <button data-t="caso"><span>🕯️</span>Caso</button>
+  <button data-t="ruolo"><span>🎭</span>Ruolo</button>
+  <button data-t="indizi"><span>🔍</span>Indizi</button>
+  <button data-t="cast"><span>🎄</span>Ospiti</button>
+  <button data-t="urna"><span>⚱️</span>Urna</button>
+  <button data-t="qr"><span>▦</span>QR</button>
+</nav>
+<script>
+/*QRLIB*/
+</script>
+<script>
+/*ENGINE*/
+</script>
+<script>
+(function(){
+'use strict';
+var KEY='vm_natale_v1';
+var ACTS=[{n:1,name:'Atto I — Aperitivo',min:25,txt:'Lettura del caso, briefing privati, primo giro di domande sulle finestre 22:40–22:50 e 23:10–23:16. Si apre l’indizio «Il calice».'},
+          {n:2,name:'Atto II — Cena',min:35,txt:'Caccia ai QR: «Il quadro elettrico», «La chat cancellata», «La cassa in cantina». Scambio di frammenti di PIN, ricatti, alleanze.'},
+          {n:3,name:'Atto III — Dolce e mezzanotte',min:20,txt:'Si apre «Il biglietto». Arringhe da 60 secondi, voto nell’urna, rottura del sigillo prima del brindisi.'}];
+var st=load(), G=null, tab='caso', shieldTimer=null, tick=null;
+
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}}
+function save(){localStorage.setItem(KEY,JSON.stringify(st))}
+function gs(){if(!st.games)st.games={};if(!st.games[st.code])st.games[st.code]={unl:{},act:1,end:null,rem:null,urna:{votes:{},closed:false},broken:false};return st.games[st.code]}
+function $(s){return document.querySelector(s)}
+function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function toast(m){var t=document.createElement('div');t.className='toast';t.innerHTML=m;document.body.appendChild(t);setTimeout(function(){t.remove()},2600)}
+function initials(n){return n.split(' ').map(function(w){return w[0]}).join('').slice(0,2)}
+function baseUrl(){if(st.base)return st.base;if(/^https?:/.test(location.protocol))return location.href.split('#')[0].split('?')[0];return ''}
+function link(params){var b=baseUrl()||'https://cucinaaaa-bit.github.io/villa-mezzanotte/';return b+'#'+params}
+function qrSvg(text){var q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:4,margin:2,scalable:true})}
+
+// ---------- neve ----------
+(function(){var s=$('#snow');for(var i=0;i<28;i++){var f=document.createElement('i');f.textContent=Math.random()<.15?'✦':'❄';f.style.left=(Math.random()*100)+'vw';f.style.fontSize=(8+Math.random()*12)+'px';f.style.animationDuration=(9+Math.random()*14)+'s';f.style.animationDelay=(-Math.random()*20)+'s';s.appendChild(f)}})();
+
+// ---------- carillon horror (Stille Nacht in minore, Web Audio API) ----------
+var audioCtx=null,musicOn=false,musicTimer=null;
+var MELODY=[[392,900],[440,450],[392,900],[311.13,1600],[392,900],[440,450],[392,900],[311.13,1600],[587.33,1100],[587.33,650],[466.16,1600],[523.25,1100],[523.25,650],[392,1600],[440,1100],[440,650],[523.25,950],[466.16,500],[440,900],[392,900],[440,450],[392,900],[311.13,1800],[293.66,1800]];
+function playBoxNote(freq,dur){
+  if(!audioCtx)return;
+  var now=audioCtx.currentTime,o=audioCtx.createOscillator(),o2=audioCtx.createOscillator(),g=audioCtx.createGain();
+  o.type='sine';o2.type='triangle';
+  o.frequency.setValueAtTime(freq,now);
+  o2.frequency.setValueAtTime(freq*2.007,now); // leggera stonatura da carillon rotto
+  g.gain.setValueAtTime(0.0001,now);
+  g.gain.exponentialRampToValueAtTime(0.06,now+0.02);
+  g.gain.exponentialRampToValueAtTime(0.0001,now+dur/1000*1.4);
+  o.connect(g);o2.connect(g);g.connect(audioCtx.destination);
+  o.start(now);o2.start(now);o.stop(now+dur/1000*1.45);o2.stop(now+dur/1000*1.45);
+}
+function loopCarillon(idx){
+  if(!musicOn)return;
+  var n=MELODY[idx%MELODY.length];
+  playBoxNote(n[0],n[1]);
+  musicTimer=setTimeout(function(){loopCarillon(idx+1)},n[1]+80);
+}
+$('#musicBtn').onclick=function(){
+  musicOn=!musicOn;
+  this.classList.toggle('on',musicOn);
+  this.textContent=musicOn?'🔔 Carillon Horror: ON':'🔔 Carillon Horror: OFF';
+  if(musicOn){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();loopCarillon(0)}
+  else clearTimeout(musicTimer);
+};
+
+// ---------- scanner QR integrato (BarcodeDetector + fallback) ----------
+var scanStream=null,scanLoop=null;
+function stopScan(){
+  clearInterval(scanLoop);scanLoop=null;
+  if(scanStream){scanStream.getTracks().forEach(function(t){t.stop()});scanStream=null}
+  $('#scanModal').classList.add('hidden');
+}
+$('#scanClose').onclick=stopScan;
+function openScanner(){
+  if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('Usa l’app Fotocamera del telefono o digita il codice.');return}
+  $('#scanModal').classList.remove('hidden');
+  var vid=$('#scanVid'),msg=$('#scanMsg');
+  navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}).then(function(stream){
+    scanStream=stream;vid.srcObject=stream;vid.play();
+    if(!('BarcodeDetector' in window)){msg.textContent='Il browser non ha il lettore QR integrato: inquadra il QR con l’app Fotocamera del telefono oppure digita il codice stampato sotto al QR.';return}
+    var det=new BarcodeDetector({formats:['qr_code']});
+    scanLoop=setInterval(function(){
+      if(vid.readyState<2)return;
+      det.detect(vid).then(function(codes){
+        if(!codes.length)return;
+        var raw=codes[0].rawValue||'';
+        stopScan();
+        if(raw.indexOf('#')>=0){location.hash=raw.split('#')[1];handleHash();render()}
+        else if(VM.parseCode(raw)){st.code=VM.normCode(raw);st.role=null;save();render()}
+        else if(st.code){tryCode(raw)}
+      }).catch(function(){});
+    },350);
+  }).catch(function(){stopScan();toast('Permesso fotocamera negato: usa l’app Fotocamera o il codice scritto.')});
+}
+
+// ---------- deep link ----------
+function handleHash(){
+  var h=location.hash.replace(/^#/,'');if(!h)return;
+  var p={};h.split('&').forEach(function(kv){var a=kv.split('=');p[a[0]]=decodeURIComponent(a[1]||'')});
+  if(p.g&&VM.parseCode(p.g)){var c=VM.normCode(p.g);if(st.code!==c){st.code=c;st.role=null}}
+  if(p.r!==undefined&&st.code){var r=+p.r;
+    if(st.role!=null&&st.role!==r){if(confirm('Questo telefono è già associato a '+VM.CHARS[st.role].name+'. Passare a '+VM.CHARS[r].name+'?'))st.role=r}else st.role=r;tab='ruolo'}
+  save();
+  if(p.k&&st.code){setTimeout(function(){tryCode(p.k)},300);tab='indizi'}
+  history.replaceState(null,'',location.pathname+location.search);
+}
+
+// ---------- render ----------
+function render(){
+  var app=$('#app');
+  if(!st.code){$('#nav').classList.add('hidden');app.innerHTML=viewSetup();bindSetup();return}
+  try{G=VM.generate(st.code)}catch(e){st.code=null;save();toast(e.message);return render()}
+  $('#nav').classList.remove('hidden');
+  document.querySelectorAll('#nav button').forEach(function(b){b.classList.toggle('on',b.dataset.t===tab)});
+  var v={caso:viewCaso,ruolo:viewRuolo,indizi:viewIndizi,cast:viewCast,urna:viewUrna,qr:viewQR}[tab];
+  app.innerHTML=v();
+  bind();
+}
+document.querySelectorAll('#nav button').forEach(function(b){b.onclick=function(){tab=b.dataset.t;render();scrollTo(0,0)}});
+
+function viewSetup(){
+  return '<div class="card"><div class="drip"></div><h2>🕯️ Entra a Villa Mezzanotte</h2><p class="muted">Inserisci il Codice Partita ricevuto dall’organizzatore oppure inquadra il QR del tuo segnaposto natalizio.</p>'+
+  '<input id="joinCode" class="code" placeholder="VILLA-1234-10" autocomplete="off"><div style="height:8px"></div>'+
+  '<div class="row"><button id="joinBtn">Entra nella villa</button><button id="scanJoin" class="ghost" type="button">📷 Scansiona QR</button></div></div>'+
+  '<div class="card"><h2>🎄 Organizzi tu la cena? (Blind Mode)</h2><p class="muted">Crea una nuova partita. Il motore estrae dal codice assassino, complice, moventi, PIN e pista fredda: <b>nemmeno tu che stampi i QR saprai chi è il colpevole</b>.</p>'+
+  '<label class="small muted">Numero di invitati a tavola</label><select id="nPl"><option value="10">10 giocatori (completo)</option><option value="9">9 giocatori</option><option value="8">8 giocatori (nucleo)</option></select><div style="height:8px"></div>'+
+  '<button id="newBtn" class="sec" style="width:100%">🩸 Crea partita & Genera tutti i QR Code</button></div>'+
+  '<p class="small muted" style="text-align:center">Zero server · Zero spoiler · Funziona su qualsiasi smartphone.</p>';
+}
+function bindSetup(){
+  $('#joinBtn').onclick=function(){var c=$('#joinCode').value;if(!VM.parseCode(c))return toast('Codice non valido (es. VILLA-4821-10)');st.code=VM.normCode(c);st.role=null;save();tab='ruolo';render()};
+  $('#scanJoin').onclick=openScanner;
+  $('#newBtn').onclick=function(){st.code=VM.newCode(+$('#nPl').value);st.role=null;save();tab='qr';render();toast('Partita creata: '+st.code)};
+}
+
+function viewCaso(){
+  var g=gs(),a=ACTS[g.act-1];
+  return '<div class="card"><div class="drip"></div><h2>🩸 Il caso</h2>'+
+  '<p>È la notte di San Silvestro. Una bufera di neve ha isolato <b>Villa Mezzanotte</b>: le strade sono chiuse, il telefono fisso è muto e l’albero di Natale in salone è ancora acceso, carico di palline rosse che sembrano gocce.</p>'+
+  '<p><b>Lorenzo Conti</b> — enologo, PR, collezionista di segreti altrui — ha invitato gli ospiti per «l’ultimo brindisi dell’anno». Si dice che chiunque muoia nella villa durante le feste resti a guardare dall’albero, tra gli addobbi.</p>'+
+  '<p>Alle <b>23:14</b> la villa piomba nel buio. Due minuti dopo torna la luce: Lorenzo è riverso sul divano della sala da pranzo, un calice in mano, le labbra viola. Il carillon dell’albero suona ancora <i>Stille Nacht</i>.</p>'+
+  '<p class="gold">Tutti pensano che sia successo al buio. Ma nella villa nessuno è quello che sembra.</p>'+
+  '<p class="small muted">Codice partita: <b>'+st.code+'</b> · '+G.n+' giocatori</p></div>'+
+  '<div class="card"><h2>⏳ '+a.name+'</h2><p class="muted small">'+a.txt+'</p>'+
+  '<div class="row" style="margin:6px 0">'+ACTS.map(function(x){return '<button class="'+(x.n===g.act?'':'ghost')+'" data-act="'+x.n+'">'+['I','II','III'][x.n-1]+'</button>'}).join('')+'</div>'+
+  '<div id="tm" class="timer">--:--</div><div class="row"><button id="tStart" class="sec">▶︎ Avvia</button><button id="tPause" class="ghost">❚❚ Pausa</button><button id="tReset" class="ghost">↺</button></div></div>'+
+  '<div class="card"><h2>📜 Regole della villa</h2>'+
+  '<p>• <b>Innocenti</b>: potete mentire su movente, segreto e rapporti con Lorenzo, ma <b>non su dove eravate e chi avete visto</b> (potete tacere finché due giocatori non vi accusano insieme: a quel punto dovete rispondere).</p>'+
+  '<p>• <b>Assassino e complice</b> possono mentire su tutto.</p>'+
+  '<p>• Gli <b>indizi</b> si aprono con i QR nascosti nella casa (o digitando il codice). Il secondo livello richiede un <b>PIN a 4 cifre</b>: le due metà sono nelle mani di giocatori diversi. Scambiatele, vendetele, ricattate.</p>'+
+  '<p>• Puoi mostrare lo schermo a un altro giocatore, ma il testo di un indizio <b>non si altera mai</b> (puoi però ometterne una parte se nessuno te la chiede).</p>'+
+  '<p>• Occhio: uno degli indizi è una <b>pista fredda</b> costruita apposta.</p>'+
+  '<p>• Nell’<b>urna</b> votate: assassino, complice e movente. +3 / +2 / +1 punti. Assassino e complice vincono se nessuno dei due è il più votato.</p></div>'+
+  '<div class="card noprint"><button id="leave" class="ghost" style="width:100%">Esci da questa partita</button></div>';
+}
+
+function viewRuolo(){
+  if(st.role==null||G.act.indexOf(st.role)<0){
+    return '<div class="card"><div class="drip"></div><h2>🎭 Chi sei stanotte?</h2><p class="muted">Scegli il personaggio del tuo segnaposto. Una volta scelto, questo telefono resta legato a lui.</p>'+
+    G.act.map(function(i){var c=VM.CHARS[i];return '<button class="vote-opt" data-role="'+i+'"><b>'+esc(c.name)+'</b><br><span class="small muted">'+esc(c.role)+'</span></button>'}).join('')+'</div>';
+  }
+  var c=VM.CHARS[st.role];
+  return '<div class="card"><div class="drip"></div><h2>'+esc(c.name)+'</h2><p class="muted">'+esc(c.role)+'</p>'+
+  '<p><span class="pill gold">Dress code</span> '+esc(VM.look(G,st.role))+'</p>'+
+  '<div id="shield" class="shield"><div style="font-size:2.4rem">🎁</div><p><b>Briefing segreto</b></p><p class="small muted">Assicurati che nessuno guardi il tuo schermo.</p><button id="reveal">Scarta il pacco</button></div>'+
+  '<div id="brief" class="hidden"></div></div>'+
+  '<div class="card noprint"><button id="chRole" class="ghost" style="width:100%">Cambia personaggio</button></div>';
+}
+function briefHtml(){
+  var b=VM.briefing(G,st.role);
+  return '<p><span class="pill">Obiettivo pubblico</span> '+esc(b.head.goal)+'</p>'+
+  b.sections.map(function(s){return '<div class="sec-blk '+s.cls+'"><h3>'+s.title+'</h3>'+s.items.map(function(x){return '<p>'+x+'</p>'}).join('')+'</div>'}).join('')+
+  '<button id="hide" class="ghost" style="width:100%">🙈 Nascondi</button><p class="small muted" style="text-align:center">Si richiude da solo dopo 60 secondi.</p>';
+}
+
+function viewIndizi(){
+  var g=gs();
+  return '<div class="card"><div class="drip"></div><h2>🔍 Indizi & Taccuino</h2><p class="muted small">Inquadra un QR nascosto in casa con la fotocamera del telefono (o col pulsante qui sotto), oppure digita il codice stampato sotto al QR.</p>'+
+  '<div class="row"><input id="code" class="code" placeholder="CODICE-00" autocomplete="off"><button id="codeBtn" style="flex:0 0 auto">Apri</button><button id="scanClue" class="sec" type="button" style="flex:0 0 auto">📷 QR</button></div></div>'+
+  VM.CLUES.map(function(c){var u=g.unl[c.k]||0,t=VM.clueText(G,c.k);
+    var h='<div class="card"><h3>'+(u?'📂':'🔒')+' '+c.title+'</h3><span class="pill '+(c.act===3?'red':'')+'">Atto '+['I','II','III'][c.act-1]+'</span>';
+    if(!u)h+='<p class="muted small">Ancora sigillato. Cerca il QR in casa.</p>';
+    else{h+='<div class="clue-l1">'+t.l1+'</div>';
+      if(u<2)h+='<p class="small muted">🔐 C’è un secondo fondo. Servono le 4 cifre del PIN (due giocatori ne hanno metà ciascuno).</p><div class="row"><input class="code pin" data-k="'+c.k+'" inputmode="numeric" maxlength="4" placeholder="PIN"><button class="pinBtn sec" data-k="'+c.k+'" style="flex:0 0 auto">Sblocca</button></div>';
+      else h+='<div class="clue-l2">🗝️ '+t.l2+'</div>';}
+    return h+'</div>'}).join('')+
+  '<div class="card noprint"><h3>📓 Il tuo taccuino privato</h3><p class="small muted">Annota alibi, PIN scambiati e sospetti (salvato solo sul tuo telefono).</p><textarea id="notes" class="note-area" placeholder="Es. 22:40 Elena in biblioteca con Chiara... PIN Luce prime due cifre: ...">'+esc(g.notes||'')+'</textarea></div>';
+}
+function tryCode(raw){
+  var code=VM.normCode(raw),g=gs(),hit=null;
+  VM.CLUES.forEach(function(c){if(G.codes[c.k]===code)hit=c});
+  if(!hit){toast('❌ Codice sconosciuto');return}
+  if(hit.act>g.act&&!confirm('Questo indizio appartiene all’Atto '+hit.act+'. Il master ha detto di aprirlo?'))return;
+  if(!g.unl[hit.k])g.unl[hit.k]=1;save();tab='indizi';render();toast('📂 '+hit.title+' sbloccato');
+}
+
+function viewCast(){
+  return '<div class="card"><div class="drip"></div><h2>🎄 Gli ospiti della villa</h2><p class="muted small">Informazioni pubbliche. Il dress code è un’informazione di gioco: osservatelo bene (e se volete, vestitevi così!).</p>'+
+  G.act.map(function(i){var c=VM.CHARS[i];return '<div class="cast-item"><div class="av">'+initials(c.name)+'</div><div><b>'+esc(c.name)+'</b>'+(i===st.role?' <span class="pill">tu</span>':'')+'<br><span class="small muted">'+esc(c.role)+'</span><br><span class="small gold">'+esc(VM.look(G,i))+'</span></div></div>'}).join('')+'</div>'+
+  '<div class="card"><h2>🕰️ Fatti noti a tutti</h2><p>• 22:30 — Aperitivo in salone, tutti presenti.<br>• 22:40–22:50 — Ospiti sparsi per la villa.<br>• 23:12 — Qualcuno apre il locale tecnico.<br>• 23:14 — Blackout.<br>• 23:15 — Lorenzo si accascia sul divano.<br>• 23:16 — Torna la luce.</p></div>';
+}
+
+function viewUrna(){
+  var g=gs(),u=g.urna,voters=Object.keys(u.votes).length;
+  if(g.broken)return viewSigillo();
+  var h='<div class="card"><div class="drip"></div><h2>⚱️ L’urna</h2><p class="muted small">Usate <b>un solo telefono</b> e passatelo di mano: ognuno vota in segreto. Poi si chiude l’urna e si rompe il sigillo.</p><p>Voti raccolti: <b>'+voters+' / '+G.n+'</b></p>';
+  if(!u.closed){
+    h+='<label class="small muted">Chi sta votando?</label><select id="voter"><option value="">— scegli —</option>'+G.act.filter(function(i){return !u.votes[i]}).map(function(i){return '<option value="'+i+'">'+esc(VM.CHARS[i].name)+'</option>'}).join('')+'</select>'+
+    '<div id="vform" class="hidden">'+
+    '<h3>🔪 Assassino</h3>'+G.act.map(function(i){return '<button class="vote-opt" data-f="m" data-v="'+i+'">'+esc(VM.CHARS[i].name)+'</button>'}).join('')+
+    '<h3>🕯️ Complice</h3>'+G.act.map(function(i){return '<button class="vote-opt" data-f="a" data-v="'+i+'">'+esc(VM.CHARS[i].name)+'</button>'}).join('')+
+    '<h3>💼 Movente</h3>'+VM.MOTK.map(function(k){return '<button class="vote-opt" data-f="mot" data-v="'+k+'">'+VM.MOT[k].label+'</button>'}).join('')+
+    '<div style="height:10px"></div><button id="castVote" style="width:100%">Deponi il voto</button></div>'+
+    '<div style="height:12px"></div><button id="closeUrna" class="sec" style="width:100%" '+(voters?'':'disabled')+'>Chiudi l’urna</button>';
+  }else{
+    var tm={},ta={};Object.keys(u.votes).forEach(function(k){var v=u.votes[k];tm[v.m]=(tm[v.m]||0)+1;ta[v.a]=(ta[v.a]||0)+1});
+    h+='<h3>Più votati come assassino</h3>'+bars(tm,voters)+'<h3>Più votati come complice</h3>'+bars(ta,voters)+
+    '<div class="shield" style="margin-top:14px"><div style="font-size:2rem">🩸</div><p>Per rompere il sigillo scrivete <b>MEZZANOTTE</b></p><input id="seal" class="code" autocomplete="off"><div style="height:8px"></div><button id="breakSeal">Rompi il sigillo</button></div>';
+  }
+  return h+'</div>';
+}
+function bars(t,tot){return Object.keys(t).sort(function(a,b){return t[b]-t[a]}).map(function(k){return '<div class="small">'+esc(VM.CHARS[k].name)+' — '+t[k]+'</div><div class="bar" style="width:'+(t[k]/tot*100)+'%"></div>'}).join('')||'<p class="muted">—</p>'}
+function viewSigillo(){
+  var g=gs(),s=VM.solution(G),u=g.urna,tm={},ta={};
+  Object.keys(u.votes).forEach(function(k){var v=u.votes[k];tm[v.m]=(tm[v.m]||0)+1;ta[v.a]=(ta[v.a]||0)+1});
+  function top(t){var mx=0,w=[];Object.keys(t).forEach(function(k){if(t[k]>mx){mx=t[k];w=[+k]}else if(t[k]===mx)w.push(+k)});return w}
+  var tM=top(tm),tA=top(ta),caught=(tM.length===1&&tM[0]===s.M)||(tA.length===1&&tA[0]===s.A);
+  var score=Object.keys(u.votes).map(function(k){var v=u.votes[k],p=(v.m===s.M?3:0)+(v.a===s.A?2:0)+(v.mot===s.motive?1:0);return{k:+k,p:p}}).sort(function(a,b){return b.p-a.p});
+  return '<div class="card"><div class="drip"></div><h2 class="red">🩸 Il sigillo è rotto</h2>'+s.lines.map(function(l){return '<p>'+l+'</p>'}).join('')+
+  '<h3>'+(caught?'🎄 Gli innocenti hanno smascherato i colpevoli!':'💀 Assassino e complice la fanno franca…')+'</h3>'+
+  '<h3>Classifica investigatori</h3>'+score.map(function(x){return '<div>'+esc(VM.CHARS[x.k].name)+' — <b>'+x.p+'</b> pt</div>'}).join('')+
+  '<p class="small muted" style="margin-top:14px">Buon anno… se ci arrivate. 🥂</p></div>';
+}
+
+function viewQR(){
+  var b=baseUrl();
+  var h='<div class="card noprint"><div class="drip"></div><h2>▦ Kit QR Code & Stampa (Zero Spoiler)</h2>'+
+  '<p class="muted small">Qui ci sono <b>tutti i '+(1+G.n+VM.CLUES.length)+' QR Code</b> della tua partita (<b>1 Ingresso</b> + <b>'+G.n+' Segnaposto</b> + <b>5 Indizi</b>). Nessun QR rivela la soluzione: puoi stamparli e ritagliarli senza rovinarti la sorpresa!</p>'+
+  '<label class="small muted">URL pubblico dell’app (es. GitHub Pages)</label><input id="base" value="'+esc(b)+'" placeholder="https://tuo-username.github.io/villa-mezzanotte/">'+
+  (b?'<p class="small gold">✅ URL attivo nei QR: '+esc(b)+'</p>':'<p class="red small">⚠️ Quando l’app sarà online su GitHub Pages, apri quel link (rileva l’URL da solo!) oppure incollalo qui prima di stampare.</p>')+
+  '<div style="height:8px"></div><div class="row"><button id="saveBase" class="sec">💾 Salva URL</button><button id="print">🖨️ Stampa / Salva PDF</button></div>'+
+  '<div style="height:8px"></div><div class="row"><button id="dlPack" class="ghost">📦 Scarica Kit QR (.html)</button><button id="newSeed" class="ghost">🎲 Cambia Codice ('+st.code+')</button></div></div>';
+  h+='<div class="card" id="printableQR"><h2 class="print-h first">🎄 1. Cartello d’Ingresso — Villa Mezzanotte ('+st.code+')</h2><div class="qr-grid"><div class="qr-card"><span class="badge-act">INGRESSO</span>'+qrSvg(link('g='+st.code))+'<h4>Villa Mezzanotte</h4><div class="k">'+st.code+'</div><div class="s">Inquadra con la fotocamera per entrare nella partita</div><div class="cut">✂ Appendi all’ingresso o al centro tavola</div></div></div>';
+  h+='<h2 class="print-h">🎭 2. Segnaposto Invitati ('+G.n+' giocatori)</h2><p class="small muted noprint">Ritaglia e metti ogni talloncino sul piatto dell’invitato corrispondente. Inquadrandolo, il telefono apre direttamente il suo ruolo segreto.</p><div class="qr-grid">'+G.act.map(function(i,idx){var c=VM.CHARS[i];return '<div class="qr-card"><span class="badge-act">SEGNAPOSTO #'+(idx+1)+'</span>'+qrSvg(link('g='+st.code+'&r='+i))+'<h4>'+esc(c.name)+'</h4><div class="s">'+esc(c.role)+'</div><div class="s"><b>Dress code:</b> '+esc(VM.look(G,i))+'</div><div class="cut">✂ Piega o posiziona accanto al calice</div></div>'}).join('')+'</div>';
+  h+='<h2 class="print-h">🩸 3. Indizi da Nascondere in Casa (5 prove)</h2><p class="small muted noprint">Ritaglia e nascondi nei punti suggeriti prima che arrivino gli ospiti (senza leggere nulla: l’indizio si vede solo sul telefono!). Il codice testuale sotto il QR è il backup manuale.</p><div class="qr-grid">'+VM.CLUES.map(function(c){return '<div class="qr-card"><span class="badge-act">ATTO '+['I','II','III'][c.act-1]+'</span>'+qrSvg(link('g='+st.code+'&k='+G.codes[c.k]))+'<h4>'+c.title+'</h4><div class="k">'+G.codes[c.k]+'</div><div class="s">📍 '+c.hide+'</div><div class="cut">✂ Nascondi prima della cena</div></div>'}).join('')+'</div></div>';
+  return h;
+}
+
+// ---------- bind ----------
+function bind(){
+  var g=gs();
+  if(tab==='caso'){
+    document.querySelectorAll('[data-act]').forEach(function(b){b.onclick=function(){g.act=+b.dataset.act;g.end=null;g.rem=null;save();render()}});
+    $('#tStart').onclick=function(){var ms=g.rem!=null?g.rem:ACTS[g.act-1].min*60000;g.end=Date.now()+ms;g.rem=null;save();runTimer()};
+    $('#tPause').onclick=function(){if(g.end){g.rem=Math.max(0,g.end-Date.now());g.end=null;save();runTimer()}};
+    $('#tReset').onclick=function(){g.end=null;g.rem=null;save();runTimer()};
+    $('#leave').onclick=function(){if(confirm('Uscire dalla partita '+st.code+'?')){st.code=null;st.role=null;save();render()}};
+    runTimer();
+  }
+  if(tab==='ruolo'){
+    document.querySelectorAll('[data-role]').forEach(function(b){b.onclick=function(){var i=+b.dataset.role;if(confirm('Sei '+VM.CHARS[i].name+'?')){st.role=i;save();render()}}});
+    if($('#reveal'))$('#reveal').onclick=function(){$('#shield').classList.add('hidden');var br=$('#brief');br.innerHTML=briefHtml();br.classList.remove('hidden');$('#hide').onclick=hideBrief;clearTimeout(shieldTimer);shieldTimer=setTimeout(hideBrief,60000)};
+    if($('#chRole'))$('#chRole').onclick=function(){if(confirm('Cambiare personaggio su questo telefono?')){st.role=null;save();render()}};
+  }
+  if(tab==='indizi'){
+    $('#codeBtn').onclick=function(){tryCode($('#code').value)};
+    $('#scanClue').onclick=openScanner;
+    $('#code').onkeydown=function(e){if(e.key==='Enter')tryCode(this.value)};
+    if($('#notes'))$('#notes').oninput=function(){g.notes=this.value;save()};
+    document.querySelectorAll('.pinBtn').forEach(function(b){b.onclick=function(){var k=b.dataset.k,v=document.querySelector('.pin[data-k="'+k+'"]').value.trim();
+      if(v===G.pins[k]){g.unl[k]=2;save();render();toast('🗝️ Secondo fondo aperto')}else{toast('❌ PIN errato');if(navigator.vibrate)navigator.vibrate(200)}}});
+  }
+  if(tab==='urna'&&!g.broken){
+    var cur={};
+    if($('#voter'))$('#voter').onchange=function(){cur={};$('#vform').classList.toggle('hidden',!this.value);document.querySelectorAll('.vote-opt').forEach(function(x){x.classList.remove('sel')})};
+    document.querySelectorAll('.vote-opt[data-f]').forEach(function(b){b.onclick=function(){var f=b.dataset.f;document.querySelectorAll('.vote-opt[data-f="'+f+'"]').forEach(function(x){x.classList.remove('sel')});b.classList.add('sel');cur[f]=f==='mot'?b.dataset.v:+b.dataset.v}});
+    if($('#castVote'))$('#castVote').onclick=function(){var vt=$('#voter').value;if(vt===''||cur.m==null||cur.a==null||!cur.mot)return toast('Completa tutte e tre le scelte');
+      if(cur.m===cur.a)return toast('Assassino e complice devono essere diversi');g.urna.votes[vt]={m:cur.m,a:cur.a,mot:cur.mot};save();render();toast('⚱️ Voto deposto. Passa il telefono.')};
+    if($('#closeUrna'))$('#closeUrna').onclick=function(){if(confirm('Chiudere l’urna? Non si potrà più votare.')){g.urna.closed=true;save();render()}};
+    if($('#breakSeal'))$('#breakSeal').onclick=function(){if(VM.normCode($('#seal').value)!=='MEZZANOTTE')return toast('Parola errata');g.broken=true;save();render();if(navigator.vibrate)navigator.vibrate([100,80,300])};
+  }
+  if(tab==='qr'){
+    $('#saveBase').onclick=function(){var v=$('#base').value.trim();if(v&&!/^https?:\/\//.test(v))return toast('L’URL deve iniziare con https://');if(v&&!/\/$/.test(v)&&!/\.html$/.test(v))v+='/';st.base=v;save();render();toast('URL salvato, QR rigenerati')};
+    $('#print').onclick=function(){window.print()};
+    $('#newSeed').onclick=function(){if(confirm('Generare un nuovo Codice Partita? I vecchi QR non varranno per la nuova partita.')){st.code=VM.newCode(G.n);st.role=null;save();render();toast('Nuovo codice: '+st.code)}};
+    $('#dlPack').onclick=function(){
+      var css='body{font-family:Georgia,serif;color:#111;max-width:960px;margin:16px auto;padding:0 12px}h1,h2{color:#5e070b;border-bottom:2px solid #5e070b;padding-bottom:4px}.qr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.qr-card{border:2px solid #5e070b;border-radius:10px;padding:10px;text-align:center;break-inside:avoid;page-break-inside:avoid}.qr-card svg{width:100%;max-width:190px;height:auto}.qr-card h4{margin:4px 0;color:#5e070b;font-size:1.1rem}.k{font-family:monospace;font-weight:700;font-size:1rem}.s{font-size:.76rem;color:#333}.cut{font-size:.66rem;color:#7a1c1c;border-top:1px dashed #b98a8a;margin-top:6px;padding-top:4px;text-transform:uppercase}.badge-act{display:inline-block;background:#5e070b;color:#fff;font-size:.68rem;padding:1px 7px;border-radius:99px;margin-bottom:4px;font-weight:700}@media print{.noprint{display:none}}';
+      var doc='<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><title>Kit QR - '+st.code+'</title><style>'+css+'</style></head><body><div class="noprint" style="background:#fff3cd;border:1px solid #856404;padding:10px;border-radius:8px;margin-bottom:14px"><b>Kit Stampa QR — Partita '+st.code+'</b> · Premi <button onclick="window.print()">🖨️ Stampa / Salva PDF</button></div>'+$('#printableQR').innerHTML+'</body></html>';
+      var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([doc],{type:'text/html'}));a.download='Kit-QR-'+st.code+'.html';a.click();
+    };
+  }
+}
+function hideBrief(){var b=$('#brief'),s=$('#shield');if(b){b.innerHTML='';b.classList.add('hidden')}if(s)s.classList.remove('hidden')}
+function runTimer(){
+  clearInterval(tick);var g=gs();
+  function upd(){var el=$('#tm');if(!el){clearInterval(tick);return}
+    var ms=g.end?g.end-Date.now():(g.rem!=null?g.rem:ACTS[g.act-1].min*60000);
+    var neg=ms<0,a=Math.abs(ms),m=Math.floor(a/60000),s=Math.floor(a%60000/1000);
+    el.textContent=(neg?'-':'')+('0'+m).slice(-2)+':'+('0'+s).slice(-2);el.classList.toggle('late',neg||(g.end&&ms<60000));
+    if(g.end&&ms<=0&&ms>-1000&&navigator.vibrate)navigator.vibrate([300,100,300]);}
+  upd();if(g.end)tick=setInterval(upd,500);
+}
+
+window.addEventListener('hashchange',function(){handleHash();render()});
+handleHash();render();
+})();
+</script>
+</body>
+</html>
