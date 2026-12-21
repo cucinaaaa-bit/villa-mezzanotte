@@ -68,7 +68,9 @@ def extract_game_bundle(code: str, base_url: str, include_secret: bool = False):
             look: VM.look(g, i),
             motive: VM.MOT[g.mot[i]].label,
             p1: VM.LOC[g.pos1[i]].n,
-            p2: VM.LOC[g.pos2[i]].n
+            p2: VM.LOC[g.pos2[i]].n,
+            dirtTarget: VM.CHARS[g.dirtOn[i]].name,
+            bonusTitle: g.bonus[i].title
           }};
         }})
       }};
@@ -360,21 +362,21 @@ def build_manual_html(pub: dict) -> str:
       <li>Nessuno possiede un PIN intero! Nei briefing segreti degli innocenti sono nascoste le <b>metà dei PIN</b> (prime 2 cifre + ultime 2 cifre).</li>
       <li>Per aprire un 2° fondo dovete negoziare, scambiare informazioni o ricattare gli altri ospiti.</li>
       <li><b>Divieto di falsificazione:</b> puoi mostrare lo schermo del tuo telefono a un alleato in privato, ma <b>è vietato alterare il testo letterale</b> di un indizio (puoi solo omettere il 2° fondo se l'altro non l'ha sbloccato).</li>
+      <li><b>👁️ Dossier Compromettente (Arma di Ricatto):</b> nel proprio briefing ogni ospite ha visto una scena scottante sul segreto di un altro giocatore. Usatela per metterlo sotto pressione o strappargli una metà di PIN!</li>
     </ul>
   </div>
 
   <div class="box avoid-break">
-    <h3>❄️ La Pista Fredda & Il Dress Code</h3>
+    <h3>❄️ Pista Fredda, Dress Code & Obiettivi Bonus</h3>
     <ul>
       <li><b>Attenzione alla Pista Fredda:</b> uno dei 5 indizi sembra inchiodare un colpevole "perfetto" su carta. Non fermatevi alle apparenze: incrociate l'orario della tossina a rilascio ritardato, gli alibi confermati e il secondo fondo della prova!</li>
-      <li><b>Il Dress Code conta davvero:</b> nella scheda <b>🎄 Ospiti</b> (e sui segnaposto) ogni personaggio ha un <i>accessorio</i> (es. anello con sigillo, guanti di raso, orologio da taschino…) e un <i>colore dell'abito di velluto</i>. Osservateli con estrema attenzione: le tracce fisiche parlano!</li>
+      <li><b>Il Dress Code conta davvero:</b> nella scheda <b>🎄 Ospiti</b> (e sui segnaposto) ogni personaggio ha un <i>accessorio</i> e un <i>colore dell'abito di velluto</i>. Osservateli bene: le tracce fisiche parlano!</li>
       <li><b>Voto finale & Punteggio (Scheda ⚱️ Urna):</b> a fine serata ogni giocatore vota in segreto su un unico telefono:
         <ul>
-          <li><b>Assassino esatto:</b> +3 punti</li>
-          <li><b>Complice esatto:</b> +2 punti</li>
-          <li><b>Movente dell'assassino esatto:</b> +1 punto</li>
+          <li><b>Assassino esatto:</b> +3 pt &nbsp;·&nbsp; <b>Complice esatto:</b> +2 pt &nbsp;·&nbsp; <b>Movente:</b> +1 pt</li>
+          <li><b>🎯 Obiettivo Segreto Bonus personale:</b> <b>+2 punti</b> extra automatici se completi la missione segreta scritta nel tuo briefing!</li>
         </ul>
-        <b>Vittoria di squadra:</b> gli Innocenti vincono se almeno uno tra Assassino e Complice risulta il più votato nella propria categoria; altrimenti Assassino e Complice la fanno franca!
+        <b>Vittoria di squadra:</b> gli Innocenti vincono se almeno uno tra Assassino e Complice risulta il più votato; altrimenti i colpevoli la fanno franca!
       </li>
     </ul>
   </div>
@@ -505,8 +507,8 @@ def build_secret_pdf_html(pub: dict) -> str:
     tl_rows = "".join(
         f"""<tr>
           <td><b>{t['name']}</b></td>
-          <td><b>{t['tag']}</b></td>
-          <td>{t['motive']}</td>
+          <td><b>{t['tag']}</b><br><span style="font-size:7.5pt;color:#555">{t['bonusTitle']}</span></td>
+          <td>{t['motive']}<br><span style="font-size:7.5pt;color:#7a1c1c">Ricatta: {t['dirtTarget']}</span></td>
           <td>{t['p1']}</td>
           <td>{t['p2']}</td>
           <td>{t['look']}</td>

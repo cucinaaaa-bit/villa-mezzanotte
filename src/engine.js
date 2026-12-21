@@ -4,16 +4,16 @@
   'use strict';
 
   var CHARS = [
-    { name: 'Elena Conti', ini: 'E.C.', g: 'f', role: 'Sorella di Lorenzo, erede parziale', goal: "Far emergere un ammanco nei conti di Lorenzo prima del brindisi di mezzanotte.", secret: "Hai venduto di nascosto due quadri di famiglia per coprire un debito di gioco." },
-    { name: 'Matteo Riva', ini: 'M.R.', g: 'm', role: "Socio d'affari di Lorenzo", goal: "Impedire che qualcuno legga il registro dei conferimenti della società.", secret: "Tieni una seconda contabilità della società che hai con Lorenzo." },
-    { name: 'Chiara Ferretti', ini: 'C.F.', g: 'f', role: 'Avvocata di Lorenzo', goal: "Proteggere il nome del cliente che ha interessi sulla villa.", secret: "Hai retrodatato un atto di compravendita della villa per favorire un cliente." },
-    { name: 'Davide Gallo', ini: 'D.G.', g: 'm', role: 'Sommelier e consulente dei vini', goal: "Nascondere l'origine della bottiglia «fuori lista» portata per la serata.", secret: "Rivendi bottiglie pregiate di Lorenzo come «riserva privata» ai tuoi clienti." },
-    { name: 'Sofia Marchetti', ini: 'S.M.', g: 'f', role: "Giornalista d'inchiesta", goal: "Uscire dalla casa con una prova che incrimini almeno due invitati.", secret: "Il tuo ultimo scoop si basava su una fonte che non esiste." },
-    { name: 'Luca Bernardi', ini: 'L.B.', g: 'm', role: 'Ex compagno di Lorenzo, PR', goal: "Far cadere l'alibi di chi dice di essere stato davanti al bagno.", secret: "Hai ancora una copia delle chiavi di casa di Lorenzo e ci sei entrato a sua insaputa." },
-    { name: 'Giulia Neri', ini: 'G.N.', g: 'f', role: 'Responsabile eventi della serata', goal: "Dimostrare che il blackout delle 23:14 non è stato un guasto.", secret: "Hai gonfiato del 40% le fatture dell'evento di stasera." },
-    { name: 'Marco De Santis', ini: 'M.D.S.', g: 'm', role: 'Medico, amico di vecchia data', goal: "Stabilire l'ora reale in cui Lorenzo ha assunto il veleno.", secret: "Prescrivevi a Lorenzo farmaci senza visita, pagato in nero." },
-    { name: 'Federica Lombardi', ini: 'F.L.', g: 'f', role: "Curatrice d'arte (ruolo ponte)", goal: "Far sparire un oggetto dal salone prima che qualcuno perquisisca la casa.", secret: "Il quadro in salone che Lorenzo crede autentico è un falso che gli hai venduto tu." },
-    { name: 'Andrea Vitale', ini: 'A.V.', g: 'm', role: 'Investitore «anonimo» (ruolo ponte)', goal: "Far ricadere i sospetti su chi ha insabbiato le prove dopo il malore.", secret: "Non sei un investitore: sei qui per conto di un creditore di Lorenzo." }
+    { name: 'Elena Conti', ini: 'E.C.', g: 'f', role: 'Sorella di Lorenzo, erede parziale', goal: "Far emergere un ammanco nei conti di Lorenzo prima del brindisi di mezzanotte.", secret: "Hai venduto di nascosto due quadri di famiglia per coprire un debito di gioco.", dirt: "Alle 22:34 hai visto <b>Elena Conti</b> strappare in cucina la ricevuta di una casa d'aste per due quadri di famiglia e nasconderla sotto il tovagliolo." },
+    { name: 'Matteo Riva', ini: 'M.R.', g: 'm', role: "Socio d'affari di Lorenzo", goal: "Impedire che qualcuno legga il registro dei conferimenti della società.", secret: "Tieni una seconda contabilità della società che hai con Lorenzo.", dirt: "Alle 22:36 hai visto <b>Matteo Riva</b> sul terrazzo fotografare di nascosto un foglio contabile con scritto «DOPPIA CASSA — NON MOSTRARE A LORENZO»." },
+    { name: 'Chiara Ferretti', ini: 'C.F.', g: 'f', role: 'Avvocata di Lorenzo', goal: "Proteggere il nome del cliente che ha interessi sulla villa.", secret: "Hai retrodatato un atto di compravendita della villa per favorire un cliente.", dirt: "Alle 22:33 hai sentito <b>Chiara Ferretti</b> sussurrare al telefono vicino al bagno: «Se Lorenzo controlla la data del rogito siamo rovinati entrambi»." },
+    { name: 'Davide Gallo', ini: 'D.G.', g: 'm', role: 'Sommelier e consulente dei vini', goal: "Nascondere l'origine della bottiglia «fuori lista» portata per la serata.", secret: "Rivendi bottiglie pregiate di Lorenzo come «riserva privata» ai tuoi clienti.", dirt: "Alle 22:35 hai sorpreso <b>Davide Gallo</b> in lavanderia mentre staccava con l'acqua calda l'etichetta numerata da una bottiglia della riserva di Lorenzo." },
+    { name: 'Sofia Marchetti', ini: 'S.M.', g: 'f', role: "Giornalista d'inchiesta", goal: "Uscire dalla casa con una prova che incrimini almeno due invitati.", secret: "Il tuo ultimo scoop si basava su una fonte che non esiste.", dirt: "Alle 22:32 hai visto <b>Sofia Marchetti</b> in salone cancellare una mail del suo caporedattore con oggetto: «Fonte inventata: rettifica immediata o licenziamento»." },
+    { name: 'Luca Bernardi', ini: 'L.B.', g: 'm', role: 'Ex compagno di Lorenzo, PR', goal: "Far cadere l'alibi di chi dice di essere stato davanti al bagno.", secret: "Hai ancora una copia delle chiavi di casa di Lorenzo e ci sei entrato a sua insaputa.", dirt: "Alle 22:37 hai visto scivolare dalla tasca di <b>Luca Bernardi</b> un mazzo con il portachiavi d'argento personale di casa di Lorenzo." },
+    { name: 'Giulia Neri', ini: 'G.N.', g: 'f', role: 'Responsabile eventi della serata', goal: "Dimostrare che il blackout delle 23:14 non è stato un guasto.", secret: "Hai gonfiato del 40% le fatture dell'evento di stasera.", dirt: "Alle 22:35 hai visto nella cartellina di <b>Giulia Neri</b> in cucina due versioni della fattura del catering di Capodanno: una da 3.000 € e una gonfiata a 4.200 €." },
+    { name: 'Marco De Santis', ini: 'M.D.S.', g: 'm', role: 'Medico, amico di vecchia data', goal: "Stabilire l'ora reale in cui Lorenzo ha assunto il veleno.", secret: "Prescrivevi a Lorenzo farmaci senza visita, pagato in nero.", dirt: "Alle 22:36 hai visto <b>Marco De Santis</b> in bagno infilare in tasca una busta non intestata piena di contanti e un ricettario con tre fogli strappati." },
+    { name: 'Federica Lombardi', ini: 'F.L.', g: 'f', role: "Curatrice d'arte (ruolo ponte)", goal: "Far sparire un oggetto dal salone prima che qualcuno perquisisca la casa.", secret: "Il quadro in salone che Lorenzo crede autentico è un falso che gli hai venduto tu.", dirt: "Alle 22:34 hai visto <b>Federica Lombardi</b> in salone grattare col guanto il retro della cornice vicino all'albero per nascondere un timbro recente." },
+    { name: 'Andrea Vitale', ini: 'A.V.', g: 'm', role: 'Investitore «anonimo» (ruolo ponte)', goal: "Far ricadere i sospetti su chi ha insabbiato le prove dopo il malore.", secret: "Non sei un investitore: sei qui per conto di un creditore di Lorenzo.", dirt: "Alle 22:37 hai letto una notifica sullo schermo di <b>Andrea Vitale</b> sul terrazzo: «Niente brindisi finché Conti non firma la cambiale»." }
   ];
 
   var LOC = {
@@ -162,6 +162,56 @@
       g.gossip[x] = t;
     });
     if (need.length) return null;
+
+    // Opzione A: Dossier compromettente circolare (derangement su tutti i giocatori attivi)
+    var perm = shuffle(act, r);
+    for (i = 0; i < perm.length; i++) {
+      if (perm[i] === act[i]) {
+        var sw = (i + 1) % perm.length;
+        var tmp = perm[i]; perm[i] = perm[sw]; perm[sw] = tmp;
+      }
+    }
+    g.dirtOn = {};
+    for (i = 0; i < act.length; i++) {
+      if (perm[i] === act[i]) return null;
+      if (g.gossip[act[i]] === perm[i]) {
+        // evita che la stessa persona abbia sia il movente sia il segreto dello stesso bersaglio quando possibile
+      }
+      g.dirtOn[act[i]] = perm[i];
+    }
+
+    // Opzione A: Obiettivo Segreto Bonus (+2 pt) verificabile nell'Urna a fine partita
+    var BONUS_TYPES = ['clean', 'no_trap', 'ally', 'hound'];
+    g.bonus = {};
+    act.forEach(function (x, idx) {
+      if (x === M) {
+        g.bonus[x] = { type: 'frame_success', pts: 2, title: 'Depistaggio Perfetto (+2 pt)',
+          desc: "Fai in modo che <b>" + nm(F) + "</b> (il bersaglio della pista fredda) riceva almeno <b>2 voti</b> come Assassino nell'Urna finale." };
+      } else if (x === A) {
+        g.bonus[x] = { type: 'shadow', pts: 2, title: "Ombra Invisibile (+2 pt)",
+          desc: "Chiudi la serata ricevendo <b>0 voti</b> come Complice nell'Urna finale." };
+      } else if (x === F) {
+        g.bonus[x] = { type: 'clear_frame', pts: 2, title: 'Smonta la Trappola (+2 pt)',
+          desc: "Qualcuno cercherà di incastrarti: chiudi la votazione con <b>al massimo 1 voto</b> contro di te come Assassino." };
+      } else {
+        var bt = BONUS_TYPES[idx % BONUS_TYPES.length];
+        if (bt === 'clean') {
+          g.bonus[x] = { type: 'clean', pts: 2, title: 'Al di sopra di ogni sospetto (+2 pt)',
+            desc: "Difendi il tuo alibi senza farti incastrare: ricevi <b>0 voti</b> sia come Assassino sia come Complice nell'Urna finale." };
+        } else if (bt === 'no_trap') {
+          g.bonus[x] = { type: 'no_trap', pts: 2, title: 'Fiuto da Segugio (+2 pt)',
+            desc: "Non cascare nella Pista Fredda e individua nel tuo voto almeno <b>uno</b> tra il vero Assassino e il vero Complice." };
+        } else if (bt === 'ally') {
+          var innocentsOther = inn.filter(function (y) { return y !== x; });
+          var partner = innocentsOther[(idx * 3) % innocentsOther.length];
+          g.bonus[x] = { type: 'ally', target: partner, pts: 2, title: 'Patto di Sangue (+2 pt)',
+            desc: "Stringi un'alleanza investigativa con <b>" + nm(partner) + "</b>: ottenete +2 pt se nell'Urna finale votate <b>lo stesso identico nome</b> come Assassino." };
+        } else {
+          g.bonus[x] = { type: 'hound', pts: 2, title: 'Colpo Doppio (+2 pt)',
+            desc: "Indovina contemporaneamente sia il <b>vero Assassino</b> sia il suo <b>vero Movente</b> nell'Urna finale." };
+        }
+      }
+    });
     return g;
   }
 
@@ -274,10 +324,24 @@
       ] });
     }
 
+    var dt = g.dirtOn[i];
+    if (dt !== undefined) {
+      S.push({ cls: 'dirt', title: '👁️ Dossier compromettente (arma di ricatto)', items: [
+        CHARS[dt].dirt,
+        "💡 <i>Usalo a voce o in privato per mettere sotto pressione <b>" + nm(dt) + "</b>, estorcergli una metà di PIN o costringerlo a rivelare dove si trovava!</i>"
+      ] });
+    }
+
     S.push({ cls: 'motive', title: '💼 Il tuo movente e il tuo segreto', items: [
       "Movente — <b>" + MOT[g.mot[i]].label + "</b>: " + G(i, MOT[g.mot[i]].you),
-      "Segreto personale: " + c.secret
+      "Segreto personale (qualcuno a tavola ti ha visto!): " + c.secret
     ] });
+
+    if (g.bonus && g.bonus[i]) {
+      S.push({ cls: 'bonus', title: '🎯 Obiettivo Segreto Bonus — ' + g.bonus[i].title, items: [
+        g.bonus[i].desc
+      ] });
+    }
     var ph = g.pinHolders[i];
     if (ph.length) S.push({ cls: 'pins', title: '🔑 Frammenti di PIN in tuo possesso', items: ph.map(function (h) {
       var cl = CLUES.filter(function (x) { return x.k === h.k; })[0];
@@ -330,7 +394,28 @@
     };
   }
 
+  function evalBonus(g, i, votes) {
+    var b = g.bonus && g.bonus[i];
+    if (!b) return false;
+    var v = votes[i], mVotes = {}, aVotes = {};
+    Object.keys(votes).forEach(function (k) {
+      var vk = votes[k];
+      mVotes[vk.m] = (mVotes[vk.m] || 0) + 1;
+      aVotes[vk.a] = (aVotes[vk.a] || 0) + 1;
+    });
+    switch (b.type) {
+      case 'frame_success': return (mVotes[g.F] || 0) >= 2;
+      case 'shadow': return (aVotes[i] || 0) === 0;
+      case 'clear_frame': return (mVotes[i] || 0) <= 1;
+      case 'clean': return (mVotes[i] || 0) === 0 && (aVotes[i] || 0) === 0;
+      case 'no_trap': return !!v && v.m !== g.F && (v.m === g.M || v.a === g.A);
+      case 'ally': return !!v && !!votes[b.target] && v.m === votes[b.target].m;
+      case 'hound': return !!v && v.m === g.M && v.mot === g.mot[g.M];
+      default: return false;
+    }
+  }
+
   root.VM = { CHARS: CHARS, CLUES: CLUES, MOT: MOT, MOTK: MOTK, ACC: ACC, LOC: LOC,
     parseCode: parseCode, newCode: newCode, normCode: normCode, generate: generate, verify: verify,
-    briefing: briefing, clueText: clueText, solution: solution, look: look };
+    briefing: briefing, clueText: clueText, solution: solution, look: look, evalBonus: evalBonus };
 })(typeof window !== 'undefined' ? window : this);

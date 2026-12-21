@@ -35,7 +35,7 @@ nav button{background:none;color:var(--muted);font-size:.7rem;padding:4px 2px;di
 nav button span{font-size:1.35rem}
 nav button.on{color:var(--gold)}
 .sec-blk{border-left:3px solid var(--line);padding:4px 0 4px 12px;margin:12px 0}
-.sec-blk.guilty{border-color:var(--blood)}.sec-blk.cover{border-color:#7a3d9e}.sec-blk.innocent{border-color:var(--pine2)}.sec-blk.truth{border-color:var(--gold)}.sec-blk.gossip{border-color:#4a7aa8}.sec-blk.pins{border-color:#c47a2c}
+.sec-blk.guilty{border-color:var(--blood)}.sec-blk.cover{border-color:#7a3d9e}.sec-blk.innocent{border-color:var(--pine2)}.sec-blk.truth{border-color:var(--gold)}.sec-blk.gossip{border-color:#4a7aa8}.sec-blk.pins{border-color:#c47a2c}.sec-blk.dirt{border-color:#d94f30}.sec-blk.bonus{border-color:#26a671}
 .sec-blk h3{font-size:1.2rem}.sec-blk p{margin:.35em 0}
 .shield{text-align:center;padding:34px 10px;border:1px dashed var(--blood);border-radius:12px;background:repeating-linear-gradient(45deg,#1a0a0a 0 10px,#140808 10px 20px)}
 .pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:.75rem;background:var(--pine);color:#d9f2e6;margin-right:4px}
@@ -263,8 +263,9 @@ function viewCaso(){
   '<p>• <b>Assassino e complice</b> possono mentire su tutto.</p>'+
   '<p>• Gli <b>indizi</b> si aprono con i QR nascosti nella casa (o digitando il codice). Il secondo livello richiede un <b>PIN a 4 cifre</b>: le due metà sono nelle mani di giocatori diversi. Scambiatele, vendetele, ricattate.</p>'+
   '<p>• Puoi mostrare lo schermo a un altro giocatore, ma il testo di un indizio <b>non si altera mai</b> (puoi però ometterne una parte se nessuno te la chiede).</p>'+
+  '<p>• <b>Dossier & Ricatti</b>: ogni ospite ha visto una scena compromettente su un altro invitato. Usatela per metterlo alle strette o scambiare cifre dei PIN!</p>'+
   '<p>• Occhio: uno degli indizi è una <b>pista fredda</b> costruita apposta.</p>'+
-  '<p>• Nell’<b>urna</b> votate: assassino, complice e movente. +3 / +2 / +1 punti. Assassino e complice vincono se nessuno dei due è il più votato.</p></div>'+
+  '<p>• Nell’<b>urna</b> votate: assassino (+3 pt), complice (+2 pt) e movente (+1 pt), più <b>+2 pt dell’Obiettivo Segreto Bonus</b> personale! Assassino e complice vincono se nessuno dei due è il più votato.</p></div>'+
   '<div class="card noprint"><button id="leave" class="ghost" style="width:100%">Esci da questa partita</button></div>';
 }
 
@@ -339,10 +340,14 @@ function viewSigillo(){
   Object.keys(u.votes).forEach(function(k){var v=u.votes[k];tm[v.m]=(tm[v.m]||0)+1;ta[v.a]=(ta[v.a]||0)+1});
   function top(t){var mx=0,w=[];Object.keys(t).forEach(function(k){if(t[k]>mx){mx=t[k];w=[+k]}else if(t[k]===mx)w.push(+k)});return w}
   var tM=top(tm),tA=top(ta),caught=(tM.length===1&&tM[0]===s.M)||(tA.length===1&&tA[0]===s.A);
-  var score=Object.keys(u.votes).map(function(k){var v=u.votes[k],p=(v.m===s.M?3:0)+(v.a===s.A?2:0)+(v.mot===s.motive?1:0);return{k:+k,p:p}}).sort(function(a,b){return b.p-a.p});
+  var score=Object.keys(u.votes).map(function(k){
+    var i=+k,v=u.votes[k],base=(v.m===s.M?3:0)+(v.a===s.A?2:0)+(v.mot===s.motive?1:0);
+    var bon=VM.evalBonus(G,i,u.votes)?2:0;
+    return{k:i,p:base+bon,bon:bon,bt:G.bonus&&G.bonus[i]?G.bonus[i].title:''};
+  }).sort(function(a,b){return b.p-a.p});
   return '<div class="card"><div class="drip"></div><h2 class="red">🩸 Il sigillo è rotto</h2>'+s.lines.map(function(l){return '<p>'+l+'</p>'}).join('')+
   '<h3>'+(caught?'🎄 Gli innocenti hanno smascherato i colpevoli!':'💀 Assassino e complice la fanno franca…')+'</h3>'+
-  '<h3>Classifica investigatori</h3>'+score.map(function(x){return '<div>'+esc(VM.CHARS[x.k].name)+' — <b>'+x.p+'</b> pt</div>'}).join('')+
+  '<h3>Classifica investigatori & Obiettivi Segreti</h3>'+score.map(function(x){return '<div style="padding:4px 0;border-bottom:1px solid var(--line)"><b>'+esc(VM.CHARS[x.k].name)+'</b> — <b>'+x.p+'</b> pt '+(x.bon?'<span class="pill">🎯 '+esc(x.bt)+'</span>':'')+'</div>'}).join('')+
   '<p class="small muted" style="margin-top:14px">Buon anno… se ci arrivate. 🥂</p></div>';
 }
 
