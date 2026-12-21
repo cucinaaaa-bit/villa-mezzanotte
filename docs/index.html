@@ -70,7 +70,10 @@ main,header{position:relative;z-index:1}
 .xmas-lights b.dead{background:#1c1212!important;box-shadow:none!important;animation:deadbulb 5s infinite}
 @keyframes bulb{0%{opacity:.55;filter:brightness(.85)}100%{opacity:1;filter:brightness(1.25)}}
 @keyframes deadbulb{0%,92%,96%,100%{opacity:.25}93%,95%{opacity:.9;background:#ff1a2a;box-shadow:0 0 14px #ff1a2a}}
-.topbar{display:flex;justify-content:center;gap:8px;margin-top:8px}
+.topbar{display:flex;justify-content:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+.nar-box{background:#120809;border:1px solid #5c2228;border-radius:12px;padding:12px;margin:10px 0}
+.nar-prog{height:6px;background:#2a1416;border-radius:99px;overflow:hidden;margin-top:8px}
+.nar-prog i{display:block;height:100%;width:0%;background:linear-gradient(90deg,var(--blood),var(--gold));transition:width .25s linear}
 .chip-btn{background:#170c0c;border:1px solid var(--line);color:var(--gold);border-radius:99px;padding:5px 12px;font-size:.78rem;cursor:pointer}
 .chip-btn.on{background:var(--blood2);border-color:var(--blood);color:#fff}
 .qr-card .cut{font-size:.68rem;color:#7a1c1c;border-top:1px dashed #b98a8a;margin-top:6px;padding-top:4px;letter-spacing:.5px;text-transform:uppercase}
@@ -99,6 +102,7 @@ main,header{position:relative;z-index:1}
   <div class="title">L'ultimo brindisi<br>a Villa Mezzanotte</div>
   <div class="subtitle">🎄 Edizione Natale di Sangue · Capodanno in Villa 🩸</div>
   <div class="topbar">
+    <button id="introVoiceTop" class="chip-btn" type="button">🎙️ Voce Introduzione</button>
     <button id="musicBtn" class="chip-btn" type="button">🔔 Carillon Horror: OFF</button>
   </div>
 </header>
@@ -2867,7 +2871,7 @@ function qrSvg(text){var q=qrcode(0,'M');q.addData(text);q.make();return q.creat
 (function(){var s=$('#snow');for(var i=0;i<28;i++){var f=document.createElement('i');f.textContent=Math.random()<.15?'✦':'❄';f.style.left=(Math.random()*100)+'vw';f.style.fontSize=(8+Math.random()*12)+'px';f.style.animationDuration=(9+Math.random()*14)+'s';f.style.animationDelay=(-Math.random()*20)+'s';s.appendChild(f)}})();
 
 // ---------- carillon horror (Stille Nacht in minore, Web Audio API) ----------
-var audioCtx=null,musicOn=false,musicTimer=null;
+var audioCtx=null,musicOn=false,musicTimer=null,carillonGain=0.06;
 var MELODY=[[392,900],[440,450],[392,900],[311.13,1600],[392,900],[440,450],[392,900],[311.13,1600],[587.33,1100],[587.33,650],[466.16,1600],[523.25,1100],[523.25,650],[392,1600],[440,1100],[440,650],[523.25,950],[466.16,500],[440,900],[392,900],[440,450],[392,900],[311.13,1800],[293.66,1800]];
 function playBoxNote(freq,dur){
   if(!audioCtx)return;
@@ -2876,7 +2880,7 @@ function playBoxNote(freq,dur){
   o.frequency.setValueAtTime(freq,now);
   o2.frequency.setValueAtTime(freq*2.007,now); // leggera stonatura da carillon rotto
   g.gain.setValueAtTime(0.0001,now);
-  g.gain.exponentialRampToValueAtTime(0.06,now+0.02);
+  g.gain.exponentialRampToValueAtTime(carillonGain,now+0.02);
   g.gain.exponentialRampToValueAtTime(0.0001,now+dur/1000*1.4);
   o.connect(g);o2.connect(g);g.connect(audioCtx.destination);
   o.start(now);o2.start(now);o.stop(now+dur/1000*1.45);o2.stop(now+dur/1000*1.45);
@@ -2887,13 +2891,66 @@ function loopCarillon(idx){
   playBoxNote(n[0],n[1]);
   musicTimer=setTimeout(function(){loopCarillon(idx+1)},n[1]+80);
 }
-$('#musicBtn').onclick=function(){
-  musicOn=!musicOn;
-  this.classList.toggle('on',musicOn);
-  this.textContent=musicOn?'🔔 Carillon Horror: ON':'🔔 Carillon Horror: OFF';
+function setCarillon(on){
+  musicOn=on;
+  var b=$('#musicBtn');
+  if(b){b.classList.toggle('on',musicOn);b.textContent=musicOn?'🔔 Carillon Horror: ON':'🔔 Carillon Horror: OFF'}
+  clearTimeout(musicTimer);
   if(musicOn){if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume();loopCarillon(0)}
-  else clearTimeout(musicTimer);
-};
+}
+$('#musicBtn').onclick=function(){setCarillon(!musicOn)};
+
+// ---------- voce narrante introduzione (traccia M4A + sottofondo carillon + fallback SpeechSynthesis) ----------
+var introAudio=null,introPlaying=false,startedCarillonForIntro=false;
+var INTRO_SPEECH_TEXT="Signore e signori... benvenuti a Villa Mezzanotte. È la notte del 31 dicembre. Una bufera di neve ha isolato la casa: le strade sono chiuse, i telefoni sono muti, e in salone l'enorme albero di Natale è ancora acceso, carico di palline di vetro rosso che alla luce del camino sembrano gocce di sangue. Il padrone di casa, Lorenzo Conti, vi ha convocati tutti qui per l'ultimo brindisi dell'anno. Alle 23 e 14 qualcuno stacca il quadro elettrico in lavanderia. La casa sprofonda nel buio assoluto per due minuti, mentre nell'oscurità suona solo il vecchio carillon dell'albero sulle note stonate di Stille Nacht. Quando alle 23 e 16 torna la luce, Lorenzo è riverso sul divano del salone, con il calice stretto in mano e le labbra livide. Per tutta la sera vi siete mossi tra Salone, Cucina, Bagno, Terrazzo e Lavanderia: ed è proprio in queste cinque stanze che sono rimaste le prove. Tutti pensano che il veleno sia stato versato durante il blackout. Sbagliano. Tra voi siedono un Assassino e un Complice consapevole. Avete tempo fino a mezzanotte per smascherarli, prima dell'ultimo brindisi.";
+
+function syncIntroUI(pct,statusTxt){
+  var top=$('#introVoiceTop'),btn=$('#narPlay'),bar=$('#narBar'),stEl=$('#narStatus');
+  if(top){top.classList.toggle('on',introPlaying);top.textContent=introPlaying?'⏹️ Ferma Voce Intro':'🎙️ Voce Introduzione'}
+  if(btn)btn.textContent=introPlaying?'❚❚ Pausa Voce':'▶️ Ascolta l’Introduzione Narrata';
+  if(bar&&pct!=null)bar.style.width=Math.min(100,Math.max(0,pct))+'%';
+  if(stEl&&statusTxt!=null)stEl.textContent=statusTxt;
+}
+function stopIntroVoice(resetPos){
+  introPlaying=false;
+  carillonGain=0.06;
+  if(startedCarillonForIntro){setCarillon(false);startedCarillonForIntro=false}
+  if(introAudio){introAudio.pause();if(resetPos)introAudio.currentTime=0}
+  if(window.speechSynthesis)window.speechSynthesis.cancel();
+  syncIntroUI(resetPos?0:null,resetPos?'Collega il telefono a una cassa Bluetooth e premi Play (~1 min 38 s).':'In pausa');
+}
+function toggleIntroVoice(){
+  if(introPlaying){stopIntroVoice(false);return}
+  if(!introAudio){
+    introAudio=new Audio('intro.m4a');
+    introAudio.preload='auto';
+    introAudio.ontimeupdate=function(){
+      if(!introAudio.duration)return;
+      var cur=Math.floor(introAudio.currentTime),tot=Math.floor(introAudio.duration);
+      var fmt=function(s){return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2)};
+      syncIntroUI(introAudio.currentTime/introAudio.duration*100,'🎙️ In riproduzione ('+fmt(cur)+' / '+fmt(tot)+') con carillon in sottofondo…');
+    };
+    introAudio.onended=function(){stopIntroVoice(true);toast('🕯️ Che l’indagine abbia inizio…')};
+  }
+  carillonGain=0.024; // abbassa delicatamente il carillon sotto la voce
+  if(!musicOn){startedCarillonForIntro=true;setCarillon(true)}
+  introPlaying=true;
+  syncIntroUI(null,'🎙️ Avvio narrazione…');
+  var p=introAudio.play();
+  if(p&&p.catch){
+    p.catch(function(){
+      // Fallback offline se aperto come file singolo senza intro.m4a accanto
+      if(!window.speechSynthesis){stopIntroVoice(true);toast('Impossibile riprodurre l’audio');return}
+      window.speechSynthesis.cancel();
+      var u=new SpeechSynthesisUtterance(INTRO_SPEECH_TEXT);
+      u.lang='it-IT';u.rate=0.88;u.pitch=0.85;
+      u.onend=function(){stopIntroVoice(true)};
+      window.speechSynthesis.speak(u);
+      syncIntroUI(50,'🎙️ Narrazione vocale attiva…');
+    });
+  }
+}
+$('#introVoiceTop').onclick=toggleIntroVoice;
 
 // ---------- scanner QR integrato (BarcodeDetector + fallback) ----------
 var scanStream=null,scanLoop=null;
@@ -2968,6 +3025,11 @@ function bindSetup(){
 function viewCaso(){
   var g=gs(),a=ACTS[g.act-1];
   return '<div class="card"><div class="drip"></div><h2>🩸 Il caso</h2>'+
+  '<div class="nar-box noprint">'+
+  '<div class="row"><button id="narPlay" type="button">'+(introPlaying?'❚❚ Pausa Voce':'▶️ Ascolta l’Introduzione Narrata')+'</button><button id="narRestart" class="ghost" type="button" style="flex:0 0 auto">↺</button></div>'+
+  '<div class="nar-prog"><i id="narBar"></i></div>'+
+  '<div id="narStatus" class="small muted" style="margin-top:5px">Collega il telefono a una cassa Bluetooth e premi Play (~1 min 38 s, con carillon in sottofondo).</div>'+
+  '</div>'+
   '<p>È la notte di San Silvestro. Una bufera di neve ha isolato <b>Villa Mezzanotte</b>: le strade sono chiuse, il telefono fisso è muto e l’albero di Natale in salone è ancora acceso, carico di palline rosse che sembrano gocce.</p>'+
   '<p><b>Lorenzo Conti</b> — enologo, PR, collezionista di segreti altrui — ha invitato gli ospiti per «l’ultimo brindisi dell’anno». Si dice che chiunque muoia nella villa durante le feste resti a guardare dall’albero, tra gli addobbi.</p>'+
   '<p>Alle <b>23:14</b> salta il quadro elettrico in <b>lavanderia</b> e la casa piomba nel buio. Due minuti dopo torna la luce: Lorenzo è riverso sul divano del <b>salone</b>, accanto all’albero, un calice in mano e le labbra viola. Il carillon suona ancora <i>Stille Nacht</i>.</p>'+
@@ -3087,6 +3149,8 @@ function viewQR(){
 function bind(){
   var g=gs();
   if(tab==='caso'){
+    if($('#narPlay'))$('#narPlay').onclick=toggleIntroVoice;
+    if($('#narRestart'))$('#narRestart').onclick=function(){stopIntroVoice(true)};
     document.querySelectorAll('[data-act]').forEach(function(b){b.onclick=function(){g.act=+b.dataset.act;g.end=null;g.rem=null;save();render()}});
     $('#tStart').onclick=function(){var ms=g.rem!=null?g.rem:ACTS[g.act-1].min*60000;g.end=Date.now()+ms;g.rem=null;save();runTimer()};
     $('#tPause').onclick=function(){if(g.end){g.rem=Math.max(0,g.end-Date.now());g.end=null;save();runTimer()}};
