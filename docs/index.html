@@ -2900,14 +2900,15 @@ function setCarillon(on){
 }
 $('#musicBtn').onclick=function(){setCarillon(!musicOn)};
 
-// ---------- voce narrante introduzione (traccia M4A + sottofondo carillon + fallback SpeechSynthesis) ----------
-var introAudio=null,introPlaying=false,startedCarillonForIntro=false;
-var INTRO_SPEECH_TEXT="Signore e signori... benvenuti a Villa Mezzanotte. È la notte del 31 dicembre. Una bufera di neve ha isolato la casa: le strade sono chiuse, i telefoni sono muti, e in salone l'enorme albero di Natale è ancora acceso, carico di palline di vetro rosso che alla luce del camino sembrano gocce di sangue. Il padrone di casa, Lorenzo Conti, vi ha convocati tutti qui per l'ultimo brindisi dell'anno. Alle 23 e 14 qualcuno stacca il quadro elettrico in lavanderia. La casa sprofonda nel buio assoluto per due minuti, mentre nell'oscurità suona solo il vecchio carillon dell'albero sulle note stonate di Stille Nacht. Quando alle 23 e 16 torna la luce, Lorenzo è riverso sul divano del salone, con il calice stretto in mano e le labbra livide. Per tutta la sera vi siete mossi tra Salone, Cucina, Bagno, Terrazzo e Lavanderia: ed è proprio in queste cinque stanze che sono rimaste le prove. Tutti pensano che il veleno sia stato versato durante il blackout. Sbagliano. Tra voi siedono un Assassino e un Complice consapevole. Avete tempo fino a mezzanotte per smascherarli, prima dell'ultimo brindisi.";
+// ---------- voce narrante introduzione Neural HD (Diego / Isabella + sottofondo carillon + fallback SpeechSynthesis) ----------
+var introAudio=null,introPlaying=false,startedCarillonForIntro=false,introVoiceFile=st.voiceFile||'intro.m4a';
+var INTRO_SPEECH_TEXT="Signore e signori... benvenuti a Villa Mezzanotte. È la notte del 31 dicembre. Una bufera di neve ha isolato la casa: le strade sono chiuse, i telefoni sono muti, e in salone l'enorme albero di Natale è ancora acceso, carico di palline di vetro rosso che alla luce del camino sembrano gocce di sangue. Il padrone di casa, Lorenzo Conti, vi ha convocati tutti qui per l'ultimo brindisi dell'anno. Alle 23 e 14 qualcuno stacca il quadro elettrico in lavanderia. La casa sprofonda nel buio assoluto per due minuti, mentre nell'oscurità suona solo il vecchio carillon dell'albero. Quando alle 23 e 16 torna la luce, Lorenzo è riverso sul divano del salone, con il calice stretto in mano e le labbra livide. Per tutta la sera vi siete mossi tra Salone, Cucina, Bagno, Terrazzo e Lavanderia: ed è proprio in queste cinque stanze che sono rimaste le prove. Tutti pensano che il veleno sia stato versato durante il blackout. Sbagliano. Tra voi siedono un Assassino e un Complice consapevole. Avete tempo fino a mezzanotte per smascherarli, prima dell'ultimo brindisi.";
 
 function syncIntroUI(pct,statusTxt){
-  var top=$('#introVoiceTop'),btn=$('#narPlay'),bar=$('#narBar'),stEl=$('#narStatus');
+  var top=$('#introVoiceTop'),btn=$('#narPlay'),bar=$('#narBar'),stEl=$('#narStatus'),vSel=$('#narVoice');
   if(top){top.classList.toggle('on',introPlaying);top.textContent=introPlaying?'⏹️ Ferma Voce Intro':'🎙️ Voce Introduzione'}
-  if(btn)btn.textContent=introPlaying?'❚❚ Pausa Voce':'▶️ Ascolta l’Introduzione Narrata';
+  if(btn)btn.textContent=introPlaying?'❚❚ Pausa Voce':'▶️ Ascolta Introduzione';
+  if(vSel)vSel.value=introVoiceFile;
   if(bar&&pct!=null)bar.style.width=Math.min(100,Math.max(0,pct))+'%';
   if(stEl&&statusTxt!=null)stEl.textContent=statusTxt;
 }
@@ -2917,33 +2918,34 @@ function stopIntroVoice(resetPos){
   if(startedCarillonForIntro){setCarillon(false);startedCarillonForIntro=false}
   if(introAudio){introAudio.pause();if(resetPos)introAudio.currentTime=0}
   if(window.speechSynthesis)window.speechSynthesis.cancel();
-  syncIntroUI(resetPos?0:null,resetPos?'Collega il telefono a una cassa Bluetooth e premi Play (~1 min 38 s).':'In pausa');
+  syncIntroUI(resetPos?0:null,resetPos?'Voce Neurale HD pronta (collega una cassa Bluetooth e premi Play).':'In pausa');
 }
 function toggleIntroVoice(){
   if(introPlaying){stopIntroVoice(false);return}
-  if(!introAudio){
-    introAudio=new Audio('intro.m4a');
+  if(!introAudio||introAudio._srcFile!==introVoiceFile){
+    if(introAudio)introAudio.pause();
+    introAudio=new Audio(introVoiceFile);
+    introAudio._srcFile=introVoiceFile;
     introAudio.preload='auto';
     introAudio.ontimeupdate=function(){
       if(!introAudio.duration)return;
       var cur=Math.floor(introAudio.currentTime),tot=Math.floor(introAudio.duration);
       var fmt=function(s){return Math.floor(s/60)+':'+('0'+(s%60)).slice(-2)};
-      syncIntroUI(introAudio.currentTime/introAudio.duration*100,'🎙️ In riproduzione ('+fmt(cur)+' / '+fmt(tot)+') con carillon in sottofondo…');
+      syncIntroUI(introAudio.currentTime/introAudio.duration*100,'🎙️ Voce Neurale in riproduzione ('+fmt(cur)+' / '+fmt(tot)+') + carillon…');
     };
     introAudio.onended=function(){stopIntroVoice(true);toast('🕯️ Che l’indagine abbia inizio…')};
   }
-  carillonGain=0.024; // abbassa delicatamente il carillon sotto la voce
+  carillonGain=0.022; // abbassa delicatamente il carillon sotto la voce
   if(!musicOn){startedCarillonForIntro=true;setCarillon(true)}
   introPlaying=true;
-  syncIntroUI(null,'🎙️ Avvio narrazione…');
+  syncIntroUI(null,'🎙️ Avvio Voce Neurale HD…');
   var p=introAudio.play();
   if(p&&p.catch){
     p.catch(function(){
-      // Fallback offline se aperto come file singolo senza intro.m4a accanto
       if(!window.speechSynthesis){stopIntroVoice(true);toast('Impossibile riprodurre l’audio');return}
       window.speechSynthesis.cancel();
       var u=new SpeechSynthesisUtterance(INTRO_SPEECH_TEXT);
-      u.lang='it-IT';u.rate=0.88;u.pitch=0.85;
+      u.lang='it-IT';u.rate=0.92;
       u.onend=function(){stopIntroVoice(true)};
       window.speechSynthesis.speak(u);
       syncIntroUI(50,'🎙️ Narrazione vocale attiva…');
@@ -3026,9 +3028,10 @@ function viewCaso(){
   var g=gs(),a=ACTS[g.act-1];
   return '<div class="card"><div class="drip"></div><h2>🩸 Il caso</h2>'+
   '<div class="nar-box noprint">'+
-  '<div class="row"><button id="narPlay" type="button">'+(introPlaying?'❚❚ Pausa Voce':'▶️ Ascolta l’Introduzione Narrata')+'</button><button id="narRestart" class="ghost" type="button" style="flex:0 0 auto">↺</button></div>'+
+  '<div class="row" style="margin-bottom:6px"><select id="narVoice" style="padding:9px;font-size:.88rem"><option value="intro.m4a"'+(introVoiceFile==='intro.m4a'?' selected':'')+'>🎙️ Narratore Noir (Diego Neural HD)</option><option value="intro_f.m4a"'+(introVoiceFile==='intro_f.m4a'?' selected':'')+'>🎙️ Narratrice Thriller (Isabella Neural HD)</option></select></div>'+
+  '<div class="row"><button id="narPlay" type="button">'+(introPlaying?'❚❚ Pausa Voce':'▶️ Ascolta Introduzione')+'</button><button id="narRestart" class="ghost" type="button" style="flex:0 0 auto">↺</button></div>'+
   '<div class="nar-prog"><i id="narBar"></i></div>'+
-  '<div id="narStatus" class="small muted" style="margin-top:5px">Collega il telefono a una cassa Bluetooth e premi Play (~1 min 38 s, con carillon in sottofondo).</div>'+
+  '<div id="narStatus" class="small muted" style="margin-top:5px">Voce Neurale HD pronta (collega una cassa Bluetooth e premi Play).</div>'+
   '</div>'+
   '<p>È la notte di San Silvestro. Una bufera di neve ha isolato <b>Villa Mezzanotte</b>: le strade sono chiuse, il telefono fisso è muto e l’albero di Natale in salone è ancora acceso, carico di palline rosse che sembrano gocce.</p>'+
   '<p><b>Lorenzo Conti</b> — enologo, PR, collezionista di segreti altrui — ha invitato gli ospiti per «l’ultimo brindisi dell’anno». Si dice che chiunque muoia nella villa durante le feste resti a guardare dall’albero, tra gli addobbi.</p>'+
@@ -3151,6 +3154,7 @@ function bind(){
   if(tab==='caso'){
     if($('#narPlay'))$('#narPlay').onclick=toggleIntroVoice;
     if($('#narRestart'))$('#narRestart').onclick=function(){stopIntroVoice(true)};
+    if($('#narVoice'))$('#narVoice').onchange=function(){var was=introPlaying;stopIntroVoice(true);introVoiceFile=this.value;st.voiceFile=introVoiceFile;save();if(was)toggleIntroVoice()};
     document.querySelectorAll('[data-act]').forEach(function(b){b.onclick=function(){g.act=+b.dataset.act;g.end=null;g.rem=null;save();render()}});
     $('#tStart').onclick=function(){var ms=g.rem!=null?g.rem:ACTS[g.act-1].min*60000;g.end=Date.now()+ms;g.rem=null;save();runTimer()};
     $('#tPause').onclick=function(){if(g.end){g.rem=Math.max(0,g.end-Date.now());g.end=null;save();runTimer()}};
