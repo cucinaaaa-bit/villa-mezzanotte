@@ -488,6 +488,61 @@ def build_manual_html(pub: dict) -> str:
   </p>
 </div>
 
+<!-- ==================== ULTIMA PAGINA: PROMEMORIA RAPIDO ORGANIZZATORE ==================== -->
+<div class="page-break"></div>
+<div class="sec-head"><span>8. Promemoria Rapido Organizzatore — Cosa dare agli ospiti & Cosa tenere</span><span class="tag">GUIDA STAMPA & USO 📋</span></div>
+
+<div class="box gold avoid-break">
+  <h3>🖨️ Hai appena stampato questo PDF: cosa fai con ciascuna pagina?</h3>
+  <table>
+    <thead><tr><th style="width:18%">Pagine del PDF</th><th style="width:24%">Chi può vederle?</th><th>Cosa devi farci concretamente</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><b>Pagine 1, 2 e 3</b><br><i>Intro, Flusso e Regole</i></td>
+        <td><b style="color:#145a32">✅ TUTTI GLI OSPITI</b><br><i>(100% Pubbliche)</i></td>
+        <td>Spillale insieme e <b>lasciale al centro del tavolo</b> per tutta la cena! Puoi anche inviare le foto delle Pagine 1–3 sul gruppo WhatsApp prima della serata così arrivano già preparati sulle regole.</td>
+      </tr>
+      <tr>
+        <td><b>Pagina 5</b><br><i>Centro Tavola + 5 Indizi</i></td>
+        <td><b style="color:#7a1c1c">✂ DA RITAGLIARE</b><br><i>(Prima della cena)</i></td>
+        <td>Ritaglia i 6 riquadri prima che arrivino gli ospiti: metti il <b>Centro Tavola</b> tra i piatti e <b>nascondi i 5 QR Indizi</b> nelle 5 stanze (<i>Salone, Lavanderia, Cucina, Bagno, Terrazzo</i>) seguendo l'indicazione scritta su ogni talloncino. <b>Non scansionarli mentre li nascondi!</b></td>
+      </tr>
+      <tr>
+        <td><b>Pagine 6 e 7</b><br><i>QR Segnaposto Ruoli</i></td>
+        <td><b style="color:#145a32">✂ UNO PER PIATTO</b><br><i>(Prima della cena)</i></td>
+        <td>Ritaglia tutti i Segnaposto e appoggiane <b>uno su ogni piatto</b> (compreso il tuo!). Ogni ospite scansionerà <b>solo il proprio</b> all'inizio dell'Atto I.</td>
+      </tr>
+      <tr>
+        <td><b>Pagine 4, 8 e 9</b><br><i>Codici, Busta e Promemoria</i></td>
+        <td><b style="color:#8b1a20">🔒 SOLO TU (MASTER)</b><br><i>(Tienile in un cassetto!)</i></td>
+        <td>Non contengono il nome dell'assassino (quindi puoi leggerle senza spoiler!), <b>MA</b> a Pag. 4 ci sono i 5 codici scritti degli indizi e a Pag. 8 la password <code>MEZZANOTTE</code>. Piegale e <b>tienile in tasca o in un cassetto</b> come foglio di controllo/emergenza: non lasciarle sul tavolo!</td>
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<div class="two-col">
+  <div class="box pine avoid-break">
+    <h3>⏱️ Quando si scansionano i QR? (In 4 mosse)</h3>
+    <ol>
+      <li><b>Prima che arrivino gli ospiti:</b> ritagli e piazzi tutto. <b>Zero scansioni!</b></li>
+      <li><b>Inizio Cena (Atto I — Aperitivo):</b> leggi ad alta voce il riquadro di Pagina 1. Poi ognuno scansiona <b>il proprio QR Segnaposto sul piatto</b> (una volta sola!) e preme <i>«Scarta il pacco»</i>. Subito dopo fate scansionare il <b>1° QR Indizio in SALONE</b> (<i>Il calice</i>).</li>
+      <li><b>Metà Cena (Atto II — Primi/Secondi):</b> dai il via alla ricerca dei <b>3 QR Indizi dell'Atto II</b> nascosti in <b>LAVANDERIA</b>, <b>CUCINA</b> e <b>BAGNO</b>. A tavola ci si scambia/ricatta per unire le metà dei <b>PIN a 4 cifre</b>!</li>
+      <li><b>Dolce (Atto III — Pre-Mezzanotte):</b> si scansiona l'<b>ultimo QR sul TERRAZZO</b> (<i>Il biglietto</i>). Arringa finale da 60s a testa → si vota tutti su <b>un solo telefono</b> nella scheda <b>⚱️ Urna</b> → si scrive <code>MEZZANOTTE</code> per svelare il colpevole!</li>
+    </ol>
+  </div>
+
+  <div class="box blood avoid-break">
+    <h3>🆘 Domande frequenti & Imprevisti a tavola</h3>
+    <ul>
+      <li><b>«Un telefono non riesce a leggere il QR Code!»</b><br>Nessun problema: per entrare basta aprire il link scritto a Pag. 4 e inserire il codice <code>{pub['code']}</code>; per sbloccare un indizio basta digitare nella scheda <b>🔍 Indizi</b> il codice scritto in grassetto sotto al QR (es. <code>CALICE-XX</code>).</li>
+      <li><b>«Qualcuno chiude per sbaglio Safari/Chrome durante la cena!»</b><br>Riaprendo la pagina (o inquadrando il QR Centro Tavola), il telefono <b>ricorda tutto da solo</b> (personaggio, indizi già aperti e appunti del taccuino).</li>
+      <li><b>«Qualcuno trova il QR del Terrazzo troppo presto!»</b><br>L'app riconosce che appartiene all'Atto III e mostra un avviso chiedendo conferma prima di aprirlo.</li>
+      <li><b>«Come faccio anche io che ho organizzato a non spoilerarmi nulla?»</b><br>Ti basta non inserire la password <code>MEZZANOTTE</code> fino a dopo la votazione finale nell'Urna!</li>
+    </ul>
+  </div>
+</div>
+
 </body></html>"""
 
 
