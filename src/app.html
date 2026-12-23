@@ -346,7 +346,7 @@ function openScanner(){
 
 // ---------- LIVE MULTIPLAYER SYNC (Ibrido: ntfy SSE/JSON relay + fallback offline automatico) ----------
 // Ogni evento porta l'epoca della partita (ep): "Azzera partita" la aumenta e gli eventi delle prove precedenti vengono ignorati.
-var syncES=null,syncTopic=null,syncOnline=false,seenMsg={},retryTimer=null,retryMs=5000,hiddenAt=0,flushTimer=null,flushing=false,flushMs=3000,epTimer=null;
+var syncES=null,syncTopic=null,syncOnline=false,seenMsg={},retryTimer=null,retryMs=5000,hiddenAt=0,flushTimer=null,flushing=false,flushMs=3000,epTimer=null,sendError='';
 function roomTopic(){
   if(st.room)return 'vm3_'+st.code.toLowerCase().replace(/[^a-z0-9]/g,'')+'_'+st.room.toLowerCase();
   var code=st.code,h=2166136261; // QR stampati prima delle stanze private
@@ -384,20 +384,27 @@ function flushOutbox(){
   st.outbox=st.outbox.filter(function(o){return o.p.ts>old});
   var o=st.outbox[0];if(!o){save();return}
   flushing=true;
-  var ctl=window.AbortController?new AbortController():null,to=setTimeout(function(){if(ctl)ctl.abort()},12000);
-  var msg=JSON.stringify(o.p),opt=ctl?{signal:ctl.signal}:{};
-  function check(r){if(!r.ok)throw new Error('HTTP '+r.status);return r}
-  fetch('https://ntfy.sh/'+o.topic,Object.assign({method:'POST',body:msg},opt)).then(check).catch(function(e){
-    if(/^HTTP/.test(e.message)||(ctl&&ctl.signal.aborted))throw e;
+  var msg=JSON.stringify(o.p),url='https://ntfy.sh/'+o.topic;
+  function attempt(u,opt){ // con tempo massimo: una rete bloccata non deve fermare la coda
+    var ctl=window.AbortController?new AbortController():null,to;
+    if(ctl)opt.signal=ctl.signal;
+    return new Promise(function(ok,ko){
+      to=setTimeout(function(){if(ctl)ctl.abort();ko(new Error('tempo scaduto'))},8000);
+      fetch(u,opt).then(function(r){if(r.ok)ok();else ko(new Error('HTTP '+r.status))},ko);
+    }).then(function(){clearTimeout(to)},function(e){clearTimeout(to);throw e});
+  }
+  attempt(url,{method:'POST',body:msg}).catch(function(e1){
+    if(e1.message==='HTTP 429')throw e1; // troppi messaggi: inutile insistere subito
     // Alcune reti e browser bloccano il POST verso altri siti: ntfy accetta lo stesso messaggio anche via GET
-    return fetch('https://ntfy.sh/'+o.topic+'/publish?message='+encodeURIComponent(msg),opt).then(check);
+    return attempt(url+'/publish?message='+encodeURIComponent(msg),{}).catch(function(e2){throw new Error(e1.message+' / '+e2.message)});
   }).then(function(){
-    clearTimeout(to);flushing=false;flushMs=3000;
+    flushing=false;flushMs=3000;sendError='';
     st.outbox=st.outbox.filter(function(x){return x.id!==o.id});save();
     if(o.p.t==='vote'){toast('✅ Voto consegnato all’Urna');requestRender()}
     flushOutbox();
-  }).catch(function(){
-    clearTimeout(to);flushing=false;
+  }).catch(function(e){
+    flushing=false;
+    if(sendError!==e.message){sendError=e.message;if(tab==='urna'&&votePending())requestRender()}
     flushTimer=setTimeout(flushOutbox,flushMs);flushMs=Math.min(flushMs*2,30000);
   });
 }
@@ -694,7 +701,7 @@ function viewUrna(){
   if(g.broken)return viewSigillo();
   var h='<div class="card"><div class="drip"></div><h2>⚱️ L’urna</h2><p class="muted small">'+(isLocalOnly()?'📱 <b>Votate tutti da questo telefono</b>, passandolo di mano e scegliendo il nome dal menu. Questo codice viene dai PDF pubblici, quindi i telefoni non sono collegati tra loro.':'📡 Ognuno vota in segreto <b>dal proprio smartphone</b> (oppure da un telefono solo, scegliendo il nome dal menu).')+'</p><p>Voti raccolti a tavola: <b>'+voters+' / '+G.n+'</b></p>';
   if(!u.closed){
-    if(votePending())h+='<p class="red small">⏳ C’è un voto non ancora consegnato: lo rinvio da solo appena torna la rete. Tieni aperta questa pagina.</p>';
+    if(votePending())h+='<p class="red small">⏳ C’è un voto non ancora consegnato: lo rinvio da solo appena torna la rete. Tieni aperta questa pagina.'+(sendError?'<br><span class="muted">Dettaglio: '+esc(sendError)+'</span>':'')+'</p>';
     if(myVoted)h+='<p class="gold small">✅ Hai già deposto il tuo voto come <b>'+esc(VM.CHARS[st.role].name)+'</b>. Aspetta gli altri ospiti (o fai votare qui sotto chi ha il telefono scarico).</p>';
     var avail=G.act.filter(function(i){return !u.votes[i]});
     if(draft.voter&&u.votes[draft.voter])draft={};
