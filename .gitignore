@@ -3,3 +3,5 @@ __pycache__/
 *.pyc
 qr-kit/
 src/html2pdf
+# Manuali con stanza live privata: non vanno pubblicati
+pdf/*_VILLA-*-*-*.pdf

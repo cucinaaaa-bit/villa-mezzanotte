@@ -5,7 +5,7 @@ Genera:
 2) Soluzione_Segreta_<CODE>_PROTETTA.pdf — PDF cifrato con password AES (password: MEZZANOTTE) con l'intero dossier della soluzione, i PIN completi e la matrice oraria.
 3) docs/soluzione.html — Pagina web "Busta Sigillata" protetta da password (MEZZANOTTE) raggiungibile dal QR Code stampato sull'ultima pagina del manuale!
 """
-import argparse, json, pathlib, subprocess
+import argparse, json, pathlib, shutil, subprocess
 
 ROOT = pathlib.Path(__file__).resolve().parent
 HTML2PDF = ROOT / 'src' / 'html2pdf'
@@ -13,32 +13,31 @@ HTML2PDF = ROOT / 'src' / 'html2pdf'
 
 def extract_game_bundle(code: str, base_url: str, include_secret: bool = False):
     js = f"""
-    ObjC.import('Foundation');
-    function loadFile(p) {{ return $.NSString.stringWithContentsOfFileEncodingError(p, 4, null).js; }}
-    eval(loadFile({json.dumps(str(ROOT / 'src' / 'qrcode.js'))}));
-    eval(loadFile({json.dumps(str(ROOT / 'src' / 'engine.js'))}));
     var VM = this.VM;
+    var parsed = VM.parseCode({json.dumps(code)});
     var g = VM.generate({json.dumps(code)});
+    var full = g.code + (parsed.room ? '-' + parsed.room : ''); // codice completo con la stanza live
     function mkQr(txt) {{ var q = qrcode(0, 'M'); q.addData(txt); q.make(); return q.createSvgTag({{cellSize:4, margin:2, scalable:true}}); }}
     var b = {json.dumps(base_url)};
-    var solUrl = b + 'soluzione.html#g=' + g.code;
+    var solUrl = b + 'soluzione.html#g=' + full;
     var pub = {{
-      code: g.code,
+      code: full,
+      live: !!parsed.room,
       n: g.n,
       appUrl: b,
       appQr: mkQr(b),
-      entryUrl: b + '#g=' + g.code,
-      entryQr: mkQr(b + '#g=' + g.code),
+      entryUrl: b + '#g=' + full,
+      entryQr: mkQr(b + '#g=' + full),
       solUrl: solUrl,
       solQr: mkQr(solUrl),
       roles: g.act.map(function(i, idx) {{
         var c = VM.CHARS[i];
-        var u = b + '#g=' + g.code + '&r=' + i;
+        var u = b + '#g=' + full + '&r=' + i;
         return {{ idx: idx + 1, id: i, name: c.name, role: c.role, goal: c.goal, look: VM.look(g, i), url: u, svg: mkQr(u) }};
       }}),
       clues: VM.CLUES.map(function(c) {{
         var pubCode = g.codes[c.k];
-        var u = b + '#g=' + g.code + '&k=' + pubCode;
+        var u = b + '#g=' + full + '&k=' + pubCode;
         return {{ key: c.k, act: c.act, title: c.title, code: pubCode, hide: c.hide, url: u, svg: mkQr(u) }};
       }})
     }};
@@ -75,9 +74,15 @@ def extract_game_bundle(code: str, base_url: str, include_secret: bool = False):
         }})
       }};
     }}
-    JSON.stringify(pub);
     """
-    res = subprocess.run(['osascript', '-l', 'JavaScript', '-e', js], capture_output=True, text=True, check=True)
+    # Node se presente, altrimenti il JavaScript di macOS (osascript): lo stesso codice gira su entrambi
+    libs = "\n".join((ROOT / 'src' / f).read_text(encoding='utf-8') for f in ('qrcode.js', 'engine.js'))
+    if shutil.which('node'):
+        src = "(function(){" + libs + js + "process.stdout.write(JSON.stringify(pub));}).call(globalThis);"
+        res = subprocess.run(['node', '-'], input=src, capture_output=True, text=True, check=True)
+    else:
+        src = libs + js + "JSON.stringify(pub);"
+        res = subprocess.run(['osascript', '-l', 'JavaScript', '-'], input=src, capture_output=True, text=True, check=True)
     return json.loads(res.stdout.strip())
 
 
@@ -193,6 +198,13 @@ code, .mono { font-family: 'Menlo', 'Courier New', monospace; font-weight: 700; 
 
 
 def build_manual_html(pub: dict) -> str:
+    live = pub['live']
+    vote_t = "Ognuno apre la scheda <b>⚱️ Urna</b> <b>sul proprio smartphone</b> e vota in segreto; poi si rompe il sigillo!" if live else "Su <b>un solo smartphone</b> si apre la scheda <b>⚱️ Urna</b>, lo si passa di mano per il voto segreto, e si rompe il sigillo!"
+    vote_r = "dal proprio telefono" if live else "su un unico telefono"
+    vote_q = "si vota <b>ciascuno dal proprio telefono</b>" if live else "si vota tutti su <b>un solo telefono</b>"
+    net_t = "Tenete attivi i dati o il Wi-Fi per tutta la serata: indizi trovati, timer e voti arrivano in diretta su tutti i telefoni." if live else "Assicurati che tutti abbiano connessione dati o il Wi-Fi di casa attivo per aprire la pagina iniziale (una volta caricata funziona tutta in locale sul telefono!)."
+    clue_t = "della prova <b>su tutti i telefoni</b>" if live else "della prova (visibile a chi lo scansiona o digita il codice)"
+    test_t = "<li><b>Hai fatto una prova?</b> Nella scheda <b>🕯️ Caso</b> premi <b>🔄 Azzera partita</b> prima di cominciare davvero.</li>" if live else ""
     roman = ['I', 'II', 'III']
     clues_rows = "".join(
         f"<tr><td><b>Atto {roman[c['act']-1]}</b></td><td><b>{c['title']}</b></td>"
@@ -234,6 +246,17 @@ def build_manual_html(pub: dict) -> str:
         for c in pub['clues']
     )
 
+    offline_card = "" if live else f"""<div class="qr-card big" style="display:flex;flex-direction:column;justify-content:center;padding:16px">
+      <span class="badge gold" style="align-self:center">OPZIONE B · PDF CIFRATO OFFLINE</span>
+      <div style="font-size:34pt;margin:12px 0">📄🔐</div>
+      <h4>Soluzione_Segreta_{pub['code']}_PROTETTA.pdf</h4>
+      <div class="s" style="margin-top:6px">
+        File PDF separato con <b>cifratura nativa macOS/Adobe</b>.<br><br>
+        Non può essere aperto né visualizzato in anteprima senza digitare la password:
+      </div>
+      <div class="k" style="margin-top:10px;font-size:12pt;background:#f5e6e8;padding:6px;border-radius:6px">MEZZANOTTE</div>
+    </div>"""
+
     return f"""<!DOCTYPE html>
 <html lang="it"><head><meta charset="utf-8">
 <title>Manuale & Kit Gioco — Villa Mezzanotte ({pub['code']})</title>
@@ -265,7 +288,7 @@ def build_manual_html(pub: dict) -> str:
 
 <div class="box gold avoid-break" style="margin-top:10px">
   <h3>🛡️ Garanzia "Blind Mode" (Zero Spoiler per chi organizza!)</h3>
-  Questo manuale <b>NON contiene la soluzione in chiaro</b>: puoi leggerlo tutto, stampare le pagine dei QR Code, ritagliare i talloncini e nasconderli per casa <b>senza rovinarti il gioco</b>. L'assassino, il complice, i PIN e la pista fredda sono calcolati matematicamente dal codice <code>{pub['code']}</code> sui telefoni dei giocatori. La soluzione è chiusa in una <b>Busta Sigillata con Password</b> (ultima pagina + PDF separato cifrato).
+  Questo manuale <b>NON contiene la soluzione in chiaro</b>: puoi leggerlo tutto, stampare le pagine dei QR Code, ritagliare i talloncini e nasconderli per casa <b>senza rovinarti il gioco</b>. L'assassino, il complice, i PIN e la pista fredda sono calcolati matematicamente dal codice <code>{pub['code']}</code> sui telefoni dei giocatori. La soluzione è chiusa in una <b>Busta Sigillata con Password</b> ({'pagina 8' if live else 'ultima pagina + PDF separato cifrato'}).
 </div>
 
 <!-- ==================== PAGINA 2: COME AVVIARE IL GIOCO ==================== -->
@@ -287,14 +310,15 @@ def build_manual_html(pub: dict) -> str:
           <li><b>5. SUL TERRAZZO (Atto III):</b> <i>Il biglietto</i> → sotto un posacenere, un vaso o una sedia.</li>
         </ul>
       </li>
-      <li><b>Audio d'atmosfera:</b> collega uno smartphone a una cassa Bluetooth, apri la web app e premi in alto <b>🔔 Carillon Horror: ON</b>.</li>
+      <li><b>Audio d'atmosfera:</b> collega uno smartphone a una cassa Bluetooth, apri la web app e premi in alto <b>🔔 Carillon Horror</b>.</li>
+      {test_t}
     </ol>
   </div>
 
   <div class="box blood avoid-break">
     <h3>📱 Come entrano in partita i giocatori</h3>
     <ol>
-      <li>Assicurati che tutti abbiano connessione dati o il Wi-Fi di casa attivo per aprire la pagina iniziale (una volta caricata funziona tutta in locale sul telefono!).</li>
+      <li>{net_t}</li>
       <li>Ogni ospite siede al proprio posto e <b>inquadra con la fotocamera del telefono il QR Code del proprio Segnaposto</b>.</li>
       <li>Lo smartphone aprirà automaticamente la Web App già sincronizzata sulla partita <code>{pub['code']}</code> e già impostata sul suo personaggio!</li>
       <li><i>Alternativa manuale (se un telefono non legge i QR):</i> basta aprire nel browser <b>{pub['appUrl']}</b>, scrivere il codice <code>{pub['code']}</code> e toccare il nome del proprio personaggio.</li>
@@ -323,7 +347,7 @@ def build_manual_html(pub: dict) -> str:
       <tr>
         <td><b>ATTO III</b><br>Dolce & Pre-Mezzanotte</td>
         <td><b>~20 min</b></td>
-        <td>Si esce sul <b>TERRAZZO</b> a scansionare l'ultimo QR (<b>Il biglietto</b>). Dibattito per smontare la <b>Pista Fredda</b>. Arringa finale da <b>60 secondi a testa</b>. Su <b>un solo smartphone</b> si apre la scheda <b>⚱️ Urna</b>, lo si passa di mano per il voto segreto, e si rompe il sigillo!</td>
+        <td>Si esce sul <b>TERRAZZO</b> a scansionare l'ultimo QR (<b>Il biglietto</b>). Dibattito per smontare la <b>Pista Fredda</b>. Arringa finale da <b>60 secondi a testa</b>. {vote_t}</td>
       </tr>
     </tbody>
   </table>
@@ -357,7 +381,7 @@ def build_manual_html(pub: dict) -> str:
   <div class="box gold avoid-break">
     <h3>🔐 Indizi a Doppio Fondo & Scambio PIN</h3>
     <ul>
-      <li>Ogni QR Indizio apre sul telefono il <b>1° Livello</b> della prova (visibile a chi lo scansiona o digita il codice).</li>
+      <li>Ogni QR Indizio apre sul telefono il <b>1° Livello</b> {clue_t}.</li>
       <li>Sotto ogni prova c'è un <b>2° Fondo protetto da un PIN numerico a 4 cifre</b> (es. <code>4829</code>) che contiene il dettaglio forense decisivo.</li>
       <li>Nessuno possiede un PIN intero! Nei briefing segreti degli innocenti sono nascoste le <b>metà dei PIN</b> (prime 2 cifre + ultime 2 cifre).</li>
       <li>Per aprire un 2° fondo dovete negoziare, scambiare informazioni o ricattare gli altri ospiti.</li>
@@ -371,7 +395,7 @@ def build_manual_html(pub: dict) -> str:
     <ul>
       <li><b>Attenzione alla Pista Fredda:</b> uno dei 5 indizi sembra inchiodare un colpevole "perfetto" su carta. Non fermatevi alle apparenze: incrociate l'orario della tossina a rilascio ritardato, gli alibi confermati e il secondo fondo della prova!</li>
       <li><b>Il Dress Code conta davvero:</b> nella scheda <b>🎄 Ospiti</b> (e sui segnaposto) ogni personaggio ha un <i>accessorio</i> e un <i>colore dell'abito di velluto</i>. Osservateli bene: le tracce fisiche parlano!</li>
-      <li><b>Voto finale & Punteggio (Scheda ⚱️ Urna):</b> a fine serata ogni giocatore vota in segreto su un unico telefono:
+      <li><b>Voto finale & Punteggio (Scheda ⚱️ Urna):</b> a fine serata ogni giocatore vota in segreto {vote_r}:
         <ul>
           <li><b>Assassino esatto:</b> +3 pt &nbsp;·&nbsp; <b>Complice esatto:</b> +2 pt &nbsp;·&nbsp; <b>Movente:</b> +1 pt</li>
           <li><b>🎯 Obiettivo Segreto Bonus personale:</b> <b>+2 punti</b> extra automatici se completi la missione segreta scritta nel tuo briefing!</li>
@@ -460,28 +484,19 @@ def build_manual_html(pub: dict) -> str:
   <div style="font-size:30pt">🩸🔒🎄</div>
   <h2 style="font-size:18pt;margin:6px 0">FERMATI! NON APRIRE PRIMA DELLA VOTAZIONE FINALE</h2>
   <p style="max-width:520px;margin:8px auto 16px">
-    Per garantirti di giocare davvero al buio insieme ai tuoi amici, la soluzione completa della partita <code>{pub['code']}</code> (Assassino, Complice, Pista Fredda, tutti i PIN a 4 cifre e la spiegazione logica passo-passo) è <b>bloccata da password</b> in due formati:
+    Per garantirti di giocare davvero al buio insieme ai tuoi amici, la soluzione completa della partita <code>{pub['code']}</code> (Assassino, Complice, Pista Fredda, tutti i PIN a 4 cifre e la spiegazione logica passo-passo) è <b>bloccata da password</b>{':' if live else ' in due formati:'}
   </p>
 
-  <div class="qr-grid-2" style="max-width:540px;margin:0 auto">
+  <div class="{'' if live else 'qr-grid-2'}" style="max-width:{260 if live else 540}px;margin:0 auto">
     <div class="qr-card big">
-      <span class="badge">OPZIONE A · QR BUSTA SIGILLATA WEB</span>
+      <span class="badge">{'' if live else 'OPZIONE A · '}QR BUSTA SIGILLATA WEB</span>
       {pub['solQr']}
       <h4>Dossier Soluzione Protetto</h4>
       <div class="k">Password: MEZZANOTTE</div>
       <div class="s">Inquadra a fine serata e inserisci la password per sbloccare l'intero dossier della verità</div>
     </div>
 
-    <div class="qr-card big" style="display:flex;flex-direction:column;justify-content:center;padding:16px">
-      <span class="badge gold" style="align-self:center">OPZIONE B · PDF CIFRATO OFFLINE</span>
-      <div style="font-size:34pt;margin:12px 0">📄🔐</div>
-      <h4>Soluzione_Segreta_{pub['code']}_PROTETTA.pdf</h4>
-      <div class="s" style="margin-top:6px">
-        File PDF separato con <b>cifratura nativa macOS/Adobe</b>.<br><br>
-        Non può essere aperto né visualizzato in anteprima senza digitare la password:
-      </div>
-      <div class="k" style="margin-top:10px;font-size:12pt;background:#f5e6e8;padding:6px;border-radius:6px">MEZZANOTTE</div>
-    </div>
+    {offline_card}
   </div>
 
   <p class="footer-note" style="margin-top:18px">
@@ -529,7 +544,7 @@ def build_manual_html(pub: dict) -> str:
       <li><b>Prima che arrivino gli ospiti:</b> ritagli e piazzi tutto. <b>Zero scansioni!</b></li>
       <li><b>Inizio Cena (Atto I — Aperitivo):</b> leggi ad alta voce il riquadro di Pagina 1. Poi ognuno scansiona <b>il proprio QR Segnaposto sul piatto</b> (una volta sola!) e preme <i>«Scarta il pacco»</i>. Subito dopo fate scansionare il <b>1° QR Indizio in SALONE</b> (<i>Il calice</i>).</li>
       <li><b>Metà Cena (Atto II — Primi/Secondi):</b> dai il via alla ricerca dei <b>3 QR Indizi dell'Atto II</b> nascosti in <b>LAVANDERIA</b>, <b>CUCINA</b> e <b>BAGNO</b>. A tavola ci si scambia/ricatta per unire le metà dei <b>PIN a 4 cifre</b>!</li>
-      <li><b>Dolce (Atto III — Pre-Mezzanotte):</b> si scansiona l'<b>ultimo QR sul TERRAZZO</b> (<i>Il biglietto</i>). Arringa finale da 60s a testa → si vota tutti su <b>un solo telefono</b> nella scheda <b>⚱️ Urna</b> → si scrive <code>MEZZANOTTE</code> per svelare il colpevole!</li>
+      <li><b>Dolce (Atto III — Pre-Mezzanotte):</b> si scansiona l'<b>ultimo QR sul TERRAZZO</b> (<i>Il biglietto</i>). Arringa finale da 60s a testa → {vote_q} nella scheda <b>⚱️ Urna</b> → si scrive <code>MEZZANOTTE</code> per svelare il colpevole!</li>
     </ol>
   </div>
 
@@ -662,6 +677,11 @@ code{{background:#2b1214;color:#ffd479;padding:2px 6px;border-radius:4px;font-we
 
 
 def render_pdf(html_path: pathlib.Path, pdf_path: pathlib.Path, password: str = None):
+    chrome = next((c for c in map(shutil.which, ('google-chrome', 'chromium', 'chrome')) if c), None)
+    if not HTML2PDF.exists() and chrome and not password:
+        subprocess.run([chrome, '--headless', '--no-sandbox', '--no-pdf-header-footer', f'--print-to-pdf={pdf_path}', html_path.as_uri()], capture_output=True, check=True)
+        print('Creato', pdf_path.name)
+        return
     cmd = [str(HTML2PDF), str(html_path), str(pdf_path)]
     if password:
         cmd.append(password)
@@ -697,6 +717,10 @@ def main():
     manual_html.write_text(build_manual_html(pub), encoding='utf-8')
     manual_pdf = pdf_dir / f"Manuale_Villa_Mezzanotte_{pub['code']}.pdf"
     render_pdf(manual_html, manual_pdf)
+
+    if pub['live']:
+        print('Partita con stanza privata: NON pubblicare questo PDF nel repository.')
+        return
 
     # 3) Soluzione Cifrata con Password PDF (generata in subprocess senza stampare alcuno spoiler!)
     full = extract_game_bundle(args.code, base, include_secret=True)
