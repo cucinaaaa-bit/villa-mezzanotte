@@ -376,6 +376,7 @@ def build_manual_html(pub: dict) -> str:
           <li><b>Assassino esatto:</b> +3 pt &nbsp;·&nbsp; <b>Complice esatto:</b> +2 pt &nbsp;·&nbsp; <b>Movente:</b> +1 pt</li>
           <li><b>🎯 Obiettivo Segreto Bonus personale:</b> <b>+2 punti</b> extra automatici se completi la missione segreta scritta nel tuo briefing!</li>
         </ul>
+        I punti investigatore valgono solo per gli innocenti: i colpevoli conoscono già la verità.<br>
         <b>Vittoria di squadra:</b> gli Innocenti vincono se almeno uno tra Assassino e Complice risulta il più votato; altrimenti i colpevoli la fanno franca!
       </li>
     </ul>

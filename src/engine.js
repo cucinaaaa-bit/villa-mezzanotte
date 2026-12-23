@@ -79,8 +79,9 @@
   function normCode(c) { return String(c || '').toUpperCase().replace(/\s+/g, ''); }
   function parseCode(c) {
     c = normCode(c);
-    var m = c.match(/^VILLA-(\d{4})-(8|9|10)$/);
-    return m ? { code: c, n: +m[2] } : null;
+    // Suffisso facoltativo = stanza live privata (non influisce sul mistero): VILLA-1234-10-K7QM2R
+    var m = c.match(/^VILLA-(\d{4})-(8|9|10)(?:-([A-Z0-9]{6}))?$/);
+    return m ? { code: 'VILLA-' + m[1] + '-' + m[2], n: +m[2], room: m[3] || '' } : null;
   }
   function newCode(n) {
     var d;

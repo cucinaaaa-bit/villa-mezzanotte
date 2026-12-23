@@ -97,13 +97,19 @@ main,header{position:relative;z-index:1}
   .print-h{color:#5e070b!important;page-break-before:always;margin:10px 0 8px;border-bottom:2px solid #5e070b;padding-bottom:4px}
   .print-h.first{page-break-before:auto}
 }
+/* In partita l'intestazione si compatta per lasciare spazio al gioco */
+body.ingame .xmas-lights,body.ingame .subtitle,body.ingame .title br{display:none}
+body.ingame header{padding:10px 14px 0}
+body.ingame .title{font-size:1.25rem;letter-spacing:.5px}
+body.ingame .topbar{margin-top:6px;gap:6px}
+body.ingame .chip-btn,body.ingame .sync-pill{font-size:.7rem;padding:4px 9px}
 </style>
 </head>
 <body>
 <div id="snow"></div>
 <header class="noprint">
   <div class="xmas-lights" aria-hidden="true"><b></b><b></b><b class="dead"></b><b></b><b></b><b></b><b class="dead"></b><b></b><b></b><b></b></div>
-  <div class="title">L'ultimo brindisi<br>a Villa Mezzanotte</div>
+  <div class="title">L'ultimo brindisi <br>a Villa Mezzanotte</div>
   <div class="subtitle">🎄 Edizione Natale di Sangue · Capodanno in Villa 🩸</div>
   <div class="topbar">
     <button id="introVoiceTop" class="chip-btn" type="button">🎙️ Voce Introduzione</button>
@@ -141,14 +147,50 @@ var KEY='vm_natale_v1';
 var ACTS=[{n:1,name:'Atto I — Aperitivo',min:25,txt:'Lettura del caso, briefing privati, primo giro di domande sulle finestre 22:40–22:50 e 23:10–23:16. Si apre il QR in SALONE («Il calice»).'},
           {n:2,name:'Atto II — Cena',min:35,txt:'Caccia ai 3 QR in casa: LAVANDERIA («Il quadro»), CUCINA («Il telefono»), BAGNO («La fiala»). Scambio di frammenti di PIN, ricatti, alleanze.'},
           {n:3,name:'Atto III — Dolce e mezzanotte',min:20,txt:'Si apre l’ultimo QR sul TERRAZZO («Il biglietto»). Arringhe da 60 secondi, voto nell’urna, rottura del sigillo prima del brindisi.'}];
-var st=load(), G=null, tab='caso', shieldTimer=null, tick=null;
+var BRIEF_SECONDS=180;
+var draft={}; // voto in compilazione: sopravvive agli aggiornamenti in arrivo dagli altri telefoni
+var st=load(), G=null, tab='caso', shieldTimer=null, tick=null, renderedTab=null, pendingRender=false;
 
 function load(){try{var o=JSON.parse(localStorage.getItem(KEY))||{};if(!o.cid){o.cid=Math.random().toString(36).slice(2,10);localStorage.setItem(KEY,JSON.stringify(o))}return o}catch(e){return{cid:'c'+Date.now()}}}
 function save(){localStorage.setItem(KEY,JSON.stringify(st))}
-function gs(){if(!st.games)st.games={};if(!st.games[st.code])st.games[st.code]={unl:{},act:1,end:null,rem:null,urna:{votes:{},closed:false},broken:false,claims:{},ts:0};var g=st.games[st.code];if(!g.claims)g.claims={};return g}
+function fullCode(){return st.code+(st.room?'-'+st.room:'')}
+function newGame(){return{unl:{},act:1,end:null,rem:null,urna:{votes:{},closed:false},broken:false,claims:{},ts:0,ep:0,notes:''}}
+function gs(){if(!st.games)st.games={};var k=fullCode();if(!st.games[k])st.games[k]=newGame();var g=st.games[k];if(!g.claims)g.claims={};if(!g.ep)g.ep=0;return g}
+// Entra in una partita. Il suffisso (es. VILLA-1234-10-K7QM2R) identifica la stanza live: il mistero dipende solo da VILLA-1234-10.
+function enterGame(p){
+  if(st.code===p.code&&(!p.room||p.room===st.room))return;
+  st.code=p.code;st.room=p.room||'';st.role=null;draft={};
+}
+function createGame(n){var p=VM.parseCode(VM.newCode(n)+'-'+newRoom());enterGame(p)}
+function newRoom(){
+  var ab='ABCDEFGHJKMNPQRSTUVWXYZ23456789',o='',u=new Uint32Array(6),i;
+  if(window.crypto&&crypto.getRandomValues)crypto.getRandomValues(u);else for(i=0;i<6;i++)u[i]=Math.floor(Math.random()*4294967296);
+  for(i=0;i<6;i++)o+=ab[u[i]%ab.length];
+  return o;
+}
+// I codici dei PDF pubblici sono uguali per tutti: senza stanza privata restano in locale, per non mescolarsi con altre tavolate.
+function isLocalOnly(){return !st.room&&/^VILLA-3112-/.test(st.code||'')}
+function validVote(v){return !!v&&G.act.indexOf(v.m)>=0&&G.act.indexOf(v.a)>=0&&v.m!==v.a&&VM.MOTK.indexOf(v.mot)>=0}
+// Ripulisce dati salvati non validi, che altrimenti bloccherebbero l'app
+function repairState(){
+  var g=gs();
+  if([1,2,3].indexOf(g.act)<0)g.act=1;
+  if(g.end!=null&&!isFinite(g.end))g.end=null;
+  if(g.rem!=null&&!isFinite(g.rem))g.rem=null;
+  if(!g.urna||!g.urna.votes)g.urna={votes:{},closed:false};
+  Object.keys(g.urna.votes).forEach(function(k){if(G.act.indexOf(+k)<0||!validVote(g.urna.votes[k]))delete g.urna.votes[k]});
+  if(st.role!=null&&G.act.indexOf(st.role)<0)st.role=null;
+}
+function resetGame(g,ep){ // modifica l'oggetto esistente: i pulsanti già a schermo continuano a puntare alla partita giusta
+  var n=newGame();n.ep=ep;n.notes=g.notes||'';
+  Object.keys(g).forEach(function(k){delete g[k]});
+  Object.keys(n).forEach(function(k){g[k]=n[k]});
+  st.outbox=(st.outbox||[]).filter(function(o){return o.topic!==roomTopic()});
+  draft={};
+}
 function $(s){return document.querySelector(s)}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
-function toast(m){var t=document.createElement('div');t.className='toast';t.innerHTML=m;document.body.appendChild(t);setTimeout(function(){t.remove()},2600)}
+function toast(m){var t=document.createElement('div');t.className='toast';t.textContent=m;document.body.appendChild(t);setTimeout(function(){t.remove()},2600)}
 function initials(n){return n.split(' ').map(function(w){return w[0]}).join('').slice(0,2)}
 function baseUrl(){if(st.base)return st.base;if(/^https?:/.test(location.protocol))return location.href.split('#')[0].split('?')[0];return ''}
 function link(params){var b=baseUrl()||'https://cucinaaaa-bit.github.io/villa-mezzanotte/';return b+'#'+params}
@@ -242,40 +284,72 @@ function toggleIntroVoice(){
 $('#introVoiceTop').onclick=toggleIntroVoice;
 
 // ---------- scanner QR integrato (BarcodeDetector + fallback) ----------
-var scanStream=null,scanLoop=null;
+var scanStream=null,scanLoop=null,jsQrLoad=null;
 function stopScan(){
   clearInterval(scanLoop);scanLoop=null;
   if(scanStream){scanStream.getTracks().forEach(function(t){t.stop()});scanStream=null}
   $('#scanModal').classList.add('hidden');
 }
 $('#scanClose').onclick=stopScan;
+function loadJsQr(){ // lettore di riserva (iPhone e browser senza BarcodeDetector), scaricato solo se serve
+  if(window.jsQR)return Promise.resolve();
+  if(!jsQrLoad)jsQrLoad=new Promise(function(ok,ko){var e=document.createElement('script');e.src='jsQR.js';e.onload=ok;e.onerror=function(){jsQrLoad=null;ko()};document.head.appendChild(e)});
+  return jsQrLoad;
+}
+function getDetector(){
+  function fallback(){
+    return loadJsQr().then(function(){
+      var cv=document.createElement('canvas'),cx=cv.getContext('2d',{willReadFrequently:true});
+      return function(vid){
+        var k=Math.min(1,640/Math.max(vid.videoWidth,vid.videoHeight));
+        cv.width=Math.round(vid.videoWidth*k);cv.height=Math.round(vid.videoHeight*k);
+        cx.drawImage(vid,0,0,cv.width,cv.height);
+        var d=cx.getImageData(0,0,cv.width,cv.height),q=window.jsQR(d.data,d.width,d.height);
+        return Promise.resolve(q?q.data:'');
+      };
+    });
+  }
+  if(!('BarcodeDetector' in window))return fallback();
+  return Promise.resolve().then(function(){return BarcodeDetector.getSupportedFormats()}).then(function(f){
+    if(f.indexOf('qr_code')<0)return fallback();
+    var det=new BarcodeDetector({formats:['qr_code']});
+    return function(vid){return det.detect(vid).then(function(c){return c.length?c[0].rawValue||'':''})};
+  }).catch(fallback);
+}
+function onScanned(raw){
+  stopScan();
+  if(raw.indexOf('#')>=0){handleHash(raw.slice(raw.indexOf('#')));render();return}
+  var p=VM.parseCode(raw);
+  if(p){enterGame(p);save();render()}
+  else if(st.code)tryCode(raw);
+  else toast('Questo QR non fa parte del gioco');
+}
 function openScanner(){
   if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia){toast('Usa l’app Fotocamera del telefono o digita il codice.');return}
   $('#scanModal').classList.remove('hidden');
   var vid=$('#scanVid'),msg=$('#scanMsg');
+  msg.textContent='Punta la fotocamera sul segnaposto o sull’indizio.';
   navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}}).then(function(stream){
+    if($('#scanModal').classList.contains('hidden')){stream.getTracks().forEach(function(t){t.stop()});return}
     scanStream=stream;vid.srcObject=stream;vid.play();
-    if(!('BarcodeDetector' in window)){msg.textContent='Il browser non ha il lettore QR integrato: inquadra il QR con l’app Fotocamera del telefono oppure digita il codice stampato sotto al QR.';return}
-    var det=new BarcodeDetector({formats:['qr_code']});
-    scanLoop=setInterval(function(){
-      if(vid.readyState<2)return;
-      det.detect(vid).then(function(codes){
-        if(!codes.length)return;
-        var raw=codes[0].rawValue||'';
-        stopScan();
-        if(raw.indexOf('#')>=0){location.hash=raw.split('#')[1];handleHash();render()}
-        else if(VM.parseCode(raw)){st.code=VM.normCode(raw);st.role=null;save();render()}
-        else if(st.code){tryCode(raw)}
-      }).catch(function(){});
-    },350);
+    getDetector().then(function(detect){
+      if(scanStream!==stream)return;
+      var busy=false;
+      scanLoop=setInterval(function(){
+        if(busy||vid.readyState<2||!vid.videoWidth)return;
+        busy=true;
+        detect(vid).then(function(raw){busy=false;if(raw&&scanStream===stream)onScanned(raw)}).catch(function(){busy=false});
+      },300);
+    }).catch(function(){msg.textContent='Lettore QR non disponibile: usa l’app Fotocamera del telefono oppure digita il codice stampato sotto al QR.'});
   }).catch(function(){stopScan();toast('Permesso fotocamera negato: usa l’app Fotocamera o il codice scritto.')});
 }
 
 // ---------- LIVE MULTIPLAYER SYNC (Ibrido: ntfy SSE/JSON relay + fallback offline automatico) ----------
-var syncES=null,syncTopic=null,syncOnline=false,seenMsg={};
-function roomTopic(code){
-  // Canale univoco derivato dal codice partita (nessuno spoiler, 12h di memoria per chi entra dopo)
-  var h=2166136261;
+// Ogni evento porta l'epoca della partita (ep): "Azzera partita" la aumenta e gli eventi delle prove precedenti vengono ignorati.
+var syncES=null,syncTopic=null,syncOnline=false,seenMsg={},retryTimer=null,retryMs=5000,hiddenAt=0,flushTimer=null,flushing=false,flushMs=3000,epTimer=null;
+function roomTopic(){
+  if(st.room)return 'vm3_'+st.code.toLowerCase().replace(/[^a-z0-9]/g,'')+'_'+st.room.toLowerCase();
+  var code=st.code,h=2166136261; // QR stampati prima delle stanze private
   for(var i=0;i<code.length;i++){h^=code.charCodeAt(i);h=Math.imul(h,16777619)}
   return 'vm_capodanno_'+code.toLowerCase().replace(/[^a-z0-9]/g,'')+'_'+((h>>>0).toString(36));
 }
@@ -286,15 +360,43 @@ function updateSyncBadge(){
   b.classList.remove('hidden');
   var nOnline=Object.keys(gs().claims||{}).length;
   b.classList.toggle('off',!syncOnline);
-  tx.textContent=syncOnline?('Live Sync'+(nOnline?' · '+nOnline+' in stanza':'')):'Modalità Locale';
+  tx.textContent=syncOnline?('Live Sync'+(nOnline?' · '+nOnline+' in stanza':'')):(isLocalOnly()?'Solo questo telefono':'Riconnessione…');
 }
+// Coda di invio: un evento resta salvato finché il server non conferma, anche se il telefono perde la rete o si ricarica.
 function sendSync(payload){
-  if(!st.code)return;
-  payload.cid=st.cid;payload.ts=Date.now();
-  try{
-    fetch('https://ntfy.sh/'+roomTopic(st.code),{method:'POST',body:JSON.stringify(payload),keepalive:true}).catch(function(){});
-  }catch(e){}
+  if(!st.code||isLocalOnly())return;
+  payload.cid=st.cid;payload.ts=Date.now();payload.ep=gs().ep;
+  var tp=roomTopic();
+  st.outbox=(st.outbox||[]).filter(function(o){ // timer, posto e voto: conta solo l'ultimo
+    if(o.busy||o.topic!==tp||o.p.t!==payload.t)return true;
+    if(payload.t==='timer')return false;
+    if(payload.t==='vote')return o.p.vt!==payload.vt;
+    if(payload.t==='claim')return o.p.r!==payload.r;
+    return true;
+  });
+  st.outbox.push({topic:tp,p:payload,id:Math.random().toString(36).slice(2)});
+  save();flushOutbox();
 }
+function flushOutbox(){
+  clearTimeout(flushTimer);
+  if(flushing||!st.outbox||!st.outbox.length)return;
+  var old=Date.now()-12*3600000;
+  st.outbox=st.outbox.filter(function(o){return o.p.ts>old});
+  var o=st.outbox[0];if(!o){save();return}
+  flushing=true;
+  var ctl=window.AbortController?new AbortController():null,to=setTimeout(function(){if(ctl)ctl.abort()},12000);
+  fetch('https://ntfy.sh/'+o.topic,{method:'POST',body:JSON.stringify(o.p),keepalive:true,signal:ctl?ctl.signal:undefined}).then(function(r){
+    if(!r.ok)throw new Error('HTTP '+r.status);
+    clearTimeout(to);flushing=false;flushMs=3000;
+    st.outbox=st.outbox.filter(function(x){return x.id!==o.id});save();
+    if(o.p.t==='vote'){toast('✅ Voto consegnato all’Urna');requestRender()}
+    flushOutbox();
+  }).catch(function(){
+    clearTimeout(to);flushing=false;
+    flushTimer=setTimeout(flushOutbox,flushMs);flushMs=Math.min(flushMs*2,30000);
+  });
+}
+function votePending(vt){return (st.outbox||[]).some(function(o){return o.topic===roomTopic()&&o.p.t==='vote'&&(vt==null||o.p.vt===vt)})}
 function isSafeToRerender(){
   // Non ridisegnare il DOM mentre l'utente sta scrivendo nel taccuino, digitando un PIN o leggendo il briefing aperto
   var ae=document.activeElement;
@@ -303,29 +405,63 @@ function isSafeToRerender(){
   if(br&&!br.classList.contains('hidden'))return false;
   return true;
 }
-function applySyncEvent(ev,isHistory){
-  if(!st.code||!G||!ev||!ev.t)return;
+function requestRender(){if(isSafeToRerender())render();else pendingRender=true}
+document.addEventListener('focusout',function(){setTimeout(function(){if(pendingRender&&isSafeToRerender())render()},400)});
+// Il canale è pubblico: accetta solo eventi con la forma attesa, mai testo o valori arbitrari.
+function cleanEvent(e){
+  if(!e||typeof e!=='object')return null;
+  function num(x){return typeof x==='number'&&isFinite(x)}
+  function act(x){return num(x)&&G.act.indexOf(x)>=0}
+  var now=Date.now(),o={t:e.t,cid:typeof e.cid==='string'?e.cid.slice(0,40):'',ep:num(e.ep)?e.ep:0,ts:num(e.ts)?e.ts:0};
+  if(o.ep<0||o.ep>now+86400000||o.ts>now+86400000)return null;
+  switch(e.t){
+    case 'clue1':
+      if(!VM.CLUES.some(function(c){return c.k===e.k}))return null;
+      o.k=e.k;o.who=G.act.map(function(i){return VM.CHARS[i].name}).indexOf(e.who)>=0?e.who:'Un ospite';return o;
+    case 'timer':
+      if([1,2,3].indexOf(e.act)<0)return null;
+      o.act=e.act;o.end=num(e.end)&&Math.abs(e.end-now)<86400000?e.end:null;o.rem=num(e.rem)&&e.rem>=0&&e.rem<86400000?e.rem:null;return o;
+    case 'claim':case 'unclaim':
+      if(!act(e.r))return null;o.r=e.r;return o;
+    case 'vote':
+      if(!act(e.vt)||!validVote(e.v))return null;o.vt=e.vt;o.v={m:e.v.m,a:e.v.a,mot:e.v.mot};return o;
+    case 'close_urna':case 'seal':case 'reset':return o;
+  }
+  return null;
+}
+function applySyncEvent(raw,isHistory){
+  if(!st.code||!G)return;
+  var ev=cleanEvent(raw);if(!ev)return;
   var g=gs(),changed=false,fromOther=ev.cid!==st.cid;
-  if(ev.t==='clue1'&&ev.k){
+  if(ev.ep<g.ep){ // telefono rimasto alla partita precedente: avvisalo una volta sola
+    if(fromOther&&!isHistory&&ev.t!=='reset'){clearTimeout(epTimer);epTimer=setTimeout(function(){sendSync({t:'reset'})},500+Math.random()*2500)}
+    return;
+  }
+  if(ev.t==='reset'&&ev.ep===g.ep)clearTimeout(epTimer);
+  if(ev.ep>g.ep){
+    resetGame(g,ev.ep);g=gs();changed=true;
+    if(!isHistory){if(fromOther)toast('🔄 Partita azzerata: si ricomincia da capo');claimRole()}
+  }
+  if(ev.t==='clue1'){
     if(!g.unl[ev.k]){
       g.unl[ev.k]=1;changed=true;
       if(fromOther&&!isHistory){
         var cl=VM.CLUES.filter(function(c){return c.k===ev.k})[0];
-        if(cl){toast('📡 '+(ev.who||'Un ospite')+' ha trovato: '+cl.title+'!');if(navigator.vibrate)navigator.vibrate([120,60,120])}
+        toast('📡 '+ev.who+' ha trovato: '+cl.title+'!');if(navigator.vibrate)navigator.vibrate([120,60,120]);
       }
     }
   }else if(ev.t==='timer'){
     if(!g.ts||ev.ts>=g.ts){
-      g.ts=ev.ts;g.act=ev.act||g.act;g.end=ev.end||null;g.rem=ev.rem!=null?ev.rem:null;changed=true;
-      if(tab==='caso')runTimer();
+      g.ts=ev.ts;g.act=ev.act;g.end=ev.end;g.rem=ev.rem;changed=true;
+      if(tab==='caso'&&$('#tm'))runTimer();
     }
-  }else if(ev.t==='claim'&&ev.r!=null){
+  }else if(ev.t==='claim'){
     if(g.claims[ev.r]!==ev.cid){g.claims[ev.r]=ev.cid;changed=true}
-  }else if(ev.t==='unclaim'&&ev.r!=null){
+  }else if(ev.t==='unclaim'){
     if(g.claims[ev.r]===ev.cid){delete g.claims[ev.r];changed=true}
-  }else if(ev.t==='vote'&&ev.vt!=null&&ev.v){
+  }else if(ev.t==='vote'){
     var prev=g.urna.votes[ev.vt];
-    if(!prev||prev.m!==ev.v.m||prev.a!==ev.v.a||prev.mot!==ev.v.mot){
+    if(!votePending(ev.vt)&&(!prev||prev.m!==ev.v.m||prev.a!==ev.v.a||prev.mot!==ev.v.mot)){
       g.urna.votes[ev.vt]=ev.v;changed=true;
       if(fromOther&&!isHistory)toast('⚱️ Nuovo voto deposto nell’Urna ('+Object.keys(g.urna.votes).length+'/'+G.n+')');
     }
@@ -339,85 +475,135 @@ function applySyncEvent(ev,isHistory){
   }
   if(changed){
     save();updateSyncBadge();
-    if(!isHistory&&(isSafeToRerender()||ev.t==='seal'))render();
+    if(!isHistory){if(ev.t==='seal')render();else requestRender()}
   }
+  return changed;
 }
-function connectSync(){
-  if(!st.code){disconnectSync();return}
-  var topic=roomTopic(st.code);
-  if(syncTopic===topic&&syncES)return;
-  disconnectSync();
-  syncTopic=topic;
-  // 1) Scarica lo storico recente della stanza (per chi entra 2 minuti dopo o ricarica la pagina)
-  fetch('https://ntfy.sh/'+topic+'/json?poll=1&since=12h').then(function(r){return r.text()}).then(function(txt){
+// Comunica il personaggio di questo telefono una sola volta per partita (il server limita i messaggi giornalieri)
+function claimRole(){
+  if(st.role==null)return;
+  var g=gs(),mark=st.role+':'+g.ep;
+  g.claims[st.role]=st.cid;
+  if(g.claimSent===mark)return;
+  g.claimSent=mark;sendSync({t:'claim',r:st.role});
+}
+function fetchHistory(topic){
+  // Storico recente della stanza: per chi entra dopo o ha perso la connessione per qualche minuto
+  return fetch('https://ntfy.sh/'+topic+'/json?poll=1&since=12h').then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text()}).then(function(txt){
+    if(syncTopic!==topic)return;
+    var ch=false;
     txt.split('\n').forEach(function(line){
       if(!line.trim())return;
-      try{var m=JSON.parse(line);if(m.id)seenMsg[m.id]=1;if(m.event==='message'&&m.message)applySyncEvent(JSON.parse(m.message),true)}catch(e){}
+      try{var m=JSON.parse(line);if(m.event!=='message'||!m.message||(m.id&&seenMsg[m.id]))return;if(m.id)seenMsg[m.id]=1;if(applySyncEvent(JSON.parse(m.message),true))ch=true}catch(e){}
     });
-    save();if(isSafeToRerender())render();
+    if(ch){save();requestRender()}
   }).catch(function(){});
-  // 2) Apri stream live SSE per ricevere istantaneamente indizi, timer, voti e sigillo
-  if(window.EventSource){
+}
+function connectSync(){
+  if(!st.code||isLocalOnly()){disconnectSync();return}
+  var topic=roomTopic();
+  if(syncTopic===topic&&(syncES||retryTimer))return;
+  disconnectSync();
+  syncTopic=topic;
+  if(!window.EventSource){fetchHistory(topic).then(claimRole);return}
+  var es;
+  try{es=new EventSource('https://ntfy.sh/'+topic+'/sse')}catch(err){scheduleReconnect();return}
+  syncES=es;
+  es.onopen=function(){
+    if(es!==syncES)return;
+    syncOnline=true;retryMs=5000;updateSyncBadge();
+    fetchHistory(topic).then(function(){if(es===syncES)claimRole()});
+    flushMs=3000;flushOutbox();
+  };
+  es.onerror=function(){
+    if(es!==syncES)return;
+    syncOnline=false;updateSyncBadge();
+    if(es.readyState===2)scheduleReconnect(); // chiuso dal server: il browser da solo non riprova
+  };
+  es.onmessage=function(e){
+    if(es!==syncES)return;
     try{
-      syncES=new EventSource('https://ntfy.sh/'+topic+'/sse');
-      syncES.onopen=function(){syncOnline=true;updateSyncBadge();if(st.role!=null)sendSync({t:'claim',r:st.role})};
-      syncES.onerror=function(){syncOnline=false;updateSyncBadge()};
-      syncES.onmessage=function(e){
-        try{
-          var m=JSON.parse(e.data);
-          if(m.id&&seenMsg[m.id])return;
-          if(m.id)seenMsg[m.id]=1;
-          if(m.event==='message'&&m.message)applySyncEvent(JSON.parse(m.message),false);
-        }catch(err){}
-      };
-    }catch(err){syncOnline=false;updateSyncBadge()}
-  }
+      var m=JSON.parse(e.data);
+      if(m.id&&seenMsg[m.id])return;
+      if(m.id)seenMsg[m.id]=1;
+      if(m.event==='message'&&m.message)applySyncEvent(JSON.parse(m.message),false);
+    }catch(err){}
+  };
+}
+function scheduleReconnect(){
+  if(syncES){try{syncES.close()}catch(e){}syncES=null}
+  clearTimeout(retryTimer);
+  retryTimer=setTimeout(function(){retryTimer=null;connectSync()},retryMs);
+  retryMs=Math.min(retryMs*2,60000);
+}
+function reconnectNow(){
+  if(!st.code||isLocalOnly())return;
+  retryMs=5000;flushMs=3000;disconnectSync();connectSync();flushOutbox();
 }
 function disconnectSync(){
+  clearTimeout(retryTimer);retryTimer=null;
   if(syncES){try{syncES.close()}catch(e){}syncES=null}
   syncTopic=null;syncOnline=false;updateSyncBadge();
 }
+window.addEventListener('online',reconnectNow);
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden){hiddenAt=Date.now();hideBrief();return}
+  if(!syncOnline||Date.now()-hiddenAt>30000)reconnectNow();
+});
 
 // ---------- deep link ----------
-function handleHash(){
-  var h=location.hash.replace(/^#/,'');if(!h)return;
-  var p={};h.split('&').forEach(function(kv){var a=kv.split('=');p[a[0]]=decodeURIComponent(a[1]||'')});
-  if(p.g&&VM.parseCode(p.g)){var c=VM.normCode(p.g);if(st.code!==c){st.code=c;st.role=null}}
-  if(p.r!==undefined&&st.code){var r=+p.r;
-    if(st.role!=null&&st.role!==r){if(confirm('Questo telefono è già associato a '+VM.CHARS[st.role].name+'. Passare a '+VM.CHARS[r].name+'?')){sendSync({t:'unclaim',r:st.role});st.role=r}}else st.role=r;
-    gs().claims[st.role]=st.cid;sendSync({t:'claim',r:st.role});tab='ruolo'}
+function handleHash(raw){
+  var h=(typeof raw==='string'?raw:location.hash).replace(/^#/,'');if(!h)return;
+  var p={};h.split('&').forEach(function(kv){var a=kv.split('=');try{p[a[0]]=decodeURIComponent(a[1]||'')}catch(e){}});
+  var pc=p.g&&VM.parseCode(p.g);
+  if(pc)enterGame(pc);
+  if(p.r!==undefined&&st.code){
+    var r=+p.r,ok=false;
+    try{ok=VM.generate(st.code).act.indexOf(r)>=0}catch(e){}
+    if(ok){
+      if(st.role!=null&&st.role!==r){
+        if(confirm('Questo telefono è già associato a '+VM.CHARS[st.role].name+'. Passare a '+VM.CHARS[r].name+'?')){delete gs().claims[st.role];sendSync({t:'unclaim',r:st.role});st.role=r}
+      }else st.role=r;
+      claimRole();tab='ruolo';
+    }
+  }
   save();
   if(p.k&&st.code){setTimeout(function(){tryCode(p.k)},300);tab='indizi'}
-  history.replaceState(null,'',location.pathname+location.search);
+  if(location.hash)history.replaceState(null,'',location.pathname+location.search);
 }
 
 // ---------- render ----------
 function render(){
-  var app=$('#app');
-  if(!st.code){disconnectSync();$('#nav').classList.add('hidden');app.innerHTML=viewSetup();bindSetup();return}
+  var app=$('#app');pendingRender=false;
+  document.body.classList.toggle('ingame',!!st.code);
+  if(!st.code){disconnectSync();$('#nav').classList.add('hidden');app.innerHTML=viewSetup();renderedTab=null;bindSetup();return}
   try{G=VM.generate(st.code)}catch(e){st.code=null;save();toast(e.message);return render()}
-  connectSync();updateSyncBadge();
+  repairState();connectSync();updateSyncBadge();
   $('#nav').classList.remove('hidden');
   document.querySelectorAll('#nav button').forEach(function(b){b.classList.toggle('on',b.dataset.t===tab)});
+  // Se è solo un aggiornamento della stessa scheda, conserva ciò che si stava scrivendo
+  var keep={},id=function(e){return e.id||(e.dataset.k?'pin:'+e.dataset.k:'')};
+  if(renderedTab===tab)app.querySelectorAll('input').forEach(function(e){if(id(e)&&e.value)keep[id(e)]=e.value});
   var v={caso:viewCaso,ruolo:viewRuolo,indizi:viewIndizi,cast:viewCast,urna:viewUrna,qr:viewQR}[tab];
-  app.innerHTML=v();
+  app.innerHTML=v();renderedTab=tab;
+  app.querySelectorAll('input').forEach(function(e){if(keep[id(e)]&&e.id!=='base')e.value=keep[id(e)]});
   bind();
 }
 document.querySelectorAll('#nav button').forEach(function(b){b.onclick=function(){tab=b.dataset.t;render();scrollTo(0,0)}});
 
 function viewSetup(){
-  return '<div class="card"><div class="drip"></div><h2>🕯️ Entra a Villa Mezzanotte</h2><p class="muted">Inserisci il Codice Partita ricevuto dall’organizzatore oppure inquadra il QR del tuo segnaposto natalizio.</p>'+
-  '<input id="joinCode" class="code" placeholder="VILLA-1234-10" autocomplete="off"><div style="height:8px"></div>'+
+  return '<div class="card"><div class="drip"></div><h2>🕯️ Entra a Villa Mezzanotte</h2><p class="muted">Inserisci il Codice Partita completo ricevuto dall’organizzatore oppure inquadra il QR del tuo segnaposto natalizio.</p>'+
+  '<input id="joinCode" class="code" placeholder="VILLA-1234-10-ABC234" autocomplete="off"><div style="height:8px"></div>'+
   '<div class="row"><button id="joinBtn">Entra nella villa</button><button id="scanJoin" class="ghost" type="button">📷 Scansiona QR</button></div></div>'+
   '<div class="card"><h2>🎄 Organizzi tu la cena? (Blind Mode)</h2><p class="muted">Crea una nuova partita. Il motore estrae dal codice assassino, complice, moventi, PIN e pista fredda: <b>nemmeno tu che stampi i QR saprai chi è il colpevole</b>.</p>'+
   '<label class="small muted">Numero di invitati a tavola</label><select id="nPl"><option value="10">10 giocatori (completo)</option><option value="9">9 giocatori</option><option value="8">8 giocatori (nucleo)</option></select><div style="height:8px"></div>'+
   '<button id="newBtn" class="sec" style="width:100%">🩸 Crea partita & Genera tutti i QR Code</button></div>'+
-  '<p class="small muted" style="text-align:center">Zero server · Zero spoiler · Funziona su qualsiasi smartphone.</p>';
+  '<p class="small muted" style="text-align:center">Zero spoiler · Nessuna registrazione · Funziona su qualsiasi smartphone.</p>';
 }
 function bindSetup(){
-  $('#joinBtn').onclick=function(){var c=$('#joinCode').value;if(!VM.parseCode(c))return toast('Codice non valido (es. VILLA-4821-10)');st.code=VM.normCode(c);st.role=null;save();tab='ruolo';render()};
+  $('#joinBtn').onclick=function(){var p=VM.parseCode($('#joinCode').value);if(!p)return toast('Codice non valido: copialo tutto, come sul cartello d’ingresso');enterGame(p);save();tab='ruolo';render()};
   $('#scanJoin').onclick=openScanner;
-  $('#newBtn').onclick=function(){st.code=VM.newCode(+$('#nPl').value);st.role=null;save();tab='qr';render();toast('Partita creata: '+st.code)};
+  $('#newBtn').onclick=function(){createGame(+$('#nPl').value);save();tab='qr';render();toast('Partita creata: '+fullCode())};
 }
 
 function viewCaso(){
@@ -433,7 +619,7 @@ function viewCaso(){
   '<p><b>Lorenzo Conti</b> — enologo, PR, collezionista di segreti altrui — ha invitato gli ospiti per «l’ultimo brindisi dell’anno». Si dice che chiunque muoia nella villa durante le feste resti a guardare dall’albero, tra gli addobbi.</p>'+
   '<p>Alle <b>23:14</b> salta il quadro elettrico in <b>lavanderia</b> e la casa piomba nel buio. Due minuti dopo torna la luce: Lorenzo è riverso sul divano del <b>salone</b>, accanto all’albero, un calice in mano e le labbra viola. Il carillon suona ancora <i>Stille Nacht</i>.</p>'+
   '<p class="gold">Tutti gli ospiti si muovevano tra Salone, Cucina, Bagno, Terrazzo e Lavanderia. E in ognuna di queste 5 stanze c’è una traccia.</p>'+
-  '<p class="small muted">Codice partita: <b>'+st.code+'</b> · '+G.n+' giocatori</p></div>'+
+  '<p class="small muted">Codice partita: <b>'+fullCode()+'</b> · '+G.n+' giocatori</p></div>'+
   '<div class="card"><h2>⏳ '+a.name+'</h2><p class="muted small">'+a.txt+'</p>'+
   '<div class="row" style="margin:6px 0">'+ACTS.map(function(x){return '<button class="'+(x.n===g.act?'':'ghost')+'" data-act="'+x.n+'">'+['I','II','III'][x.n-1]+'</button>'}).join('')+'</div>'+
   '<div id="tm" class="timer">--:--</div><div class="row"><button id="tStart" class="sec">▶︎ Avvia</button><button id="tPause" class="ghost">❚❚ Pausa</button><button id="tReset" class="ghost">↺</button></div></div>'+
@@ -444,8 +630,8 @@ function viewCaso(){
   '<p>• Puoi mostrare lo schermo a un altro giocatore, ma il testo di un indizio <b>non si altera mai</b> (puoi però ometterne una parte se nessuno te la chiede).</p>'+
   '<p>• <b>Dossier & Ricatti</b>: ogni ospite ha visto una scena compromettente su un altro invitato. Usatela per metterlo alle strette o scambiare cifre dei PIN!</p>'+
   '<p>• Occhio: uno degli indizi è una <b>pista fredda</b> costruita apposta.</p>'+
-  '<p>• Nell’<b>urna</b> votate: assassino (+3 pt), complice (+2 pt) e movente (+1 pt), più <b>+2 pt dell’Obiettivo Segreto Bonus</b> personale! Assassino e complice vincono se nessuno dei due è il più votato.</p></div>'+
-  '<div class="card noprint"><button id="leave" class="ghost" style="width:100%">Esci da questa partita</button></div>';
+  '<p>• Nell’<b>urna</b> votate: assassino (+3 pt), complice (+2 pt) e movente (+1 pt), più <b>+2 pt dell’Obiettivo Segreto Bonus</b> personale! La classifica investigatori vale solo per gli innocenti: i colpevoli conoscono già la verità. Assassino e complice vincono se nessuno dei due è il più votato.</p></div>'+
+  '<div class="card noprint"><button id="leave" class="ghost" style="width:100%">Esci da questa partita</button><div style="height:8px"></div><button id="resetGame" class="ghost" style="width:100%">🔄 Azzera partita (dopo una prova)</button><p class="small muted" style="margin-bottom:0">Cancella indizi aperti, timer, voti e sigillo'+(isLocalOnly()?' su questo telefono':' su tutti i telefoni')+'. Il mistero e i QR stampati restano gli stessi.</p></div>';
 }
 
 function viewRuolo(){
@@ -465,7 +651,7 @@ function briefHtml(){
   var b=VM.briefing(G,st.role);
   return '<p><span class="pill">Obiettivo pubblico</span> '+esc(b.head.goal)+'</p>'+
   b.sections.map(function(s){return '<div class="sec-blk '+s.cls+'"><h3>'+s.title+'</h3>'+s.items.map(function(x){return '<p>'+x+'</p>'}).join('')+'</div>'}).join('')+
-  '<button id="hide" class="ghost" style="width:100%">🙈 Nascondi</button><p class="small muted" style="text-align:center">Si richiude da solo dopo 60 secondi.</p>';
+  '<button id="hide" class="ghost" style="width:100%">🙈 Nascondi</button><p class="small muted" style="text-align:center">Si richiude da solo tra <span id="briefLeft"></span>.</p>';
 }
 
 function viewIndizi(){
@@ -479,7 +665,7 @@ function viewIndizi(){
       if(u<2)h+='<p class="small muted">🔐 C’è un secondo fondo. Servono le 4 cifre del PIN (due giocatori ne hanno metà ciascuno).</p><div class="row"><input class="code pin" data-k="'+c.k+'" inputmode="numeric" maxlength="4" placeholder="PIN"><button class="pinBtn sec" data-k="'+c.k+'" style="flex:0 0 auto">Sblocca</button></div>';
       else h+='<div class="clue-l2">🗝️ '+t.l2+'</div>';}
     return h+'</div>'}).join('')+
-  '<div class="card noprint"><h3>📓 Il tuo taccuino privato</h3><p class="small muted">Annota alibi, PIN scambiati e sospetti (salvato solo sul tuo telefono).</p><textarea id="notes" class="note-area" placeholder="Es. 22:40 Elena in biblioteca con Chiara... PIN Luce prime due cifre: ...">'+esc(g.notes||'')+'</textarea></div>';
+  '<div class="card noprint"><h3>📓 Il tuo taccuino privato</h3><p class="small muted">Annota alibi, PIN scambiati e sospetti (salvato solo sul tuo telefono).</p><textarea id="notes" class="note-area" placeholder="Es. 22:40 Elena in cucina con Chiara... PIN Luce prime due cifre: ...">'+esc(g.notes||'')+'</textarea></div>';
 }
 function tryCode(raw){
   var code=VM.normCode(raw),g=gs(),hit=null;
@@ -489,7 +675,7 @@ function tryCode(raw){
   if(!g.unl[hit.k])g.unl[hit.k]=1;
   save();
   sendSync({t:'clue1',k:hit.k,who:st.role!=null?VM.CHARS[st.role].name:'Un ospite'});
-  tab='indizi';render();toast('📂 '+hit.title+' sbloccato per tutto il tavolo!');
+  tab='indizi';render();toast('📂 '+hit.title+(isLocalOnly()?' sbloccato!':' sbloccato per tutto il tavolo!'));
 }
 
 function viewCast(){
@@ -501,16 +687,19 @@ function viewCast(){
 function viewUrna(){
   var g=gs(),u=g.urna,voters=Object.keys(u.votes).length,myVoted=st.role!=null&&!!u.votes[st.role];
   if(g.broken)return viewSigillo();
-  var h='<div class="card"><div class="drip"></div><h2>⚱️ L’urna</h2><p class="muted small">📡 <b>Live Sync attivo:</b> ognuno può votare in segreto direttamente <b>dal proprio smartphone</b> (oppure potete votare anche da un telefono solo scegliendo il nome dal menu).</p><p>Voti raccolti a tavola: <b>'+voters+' / '+G.n+'</b></p>';
+  var h='<div class="card"><div class="drip"></div><h2>⚱️ L’urna</h2><p class="muted small">'+(isLocalOnly()?'📱 <b>Votate tutti da questo telefono</b>, passandolo di mano e scegliendo il nome dal menu. Questo codice viene dai PDF pubblici, quindi i telefoni non sono collegati tra loro.':'📡 Ognuno vota in segreto <b>dal proprio smartphone</b> (oppure da un telefono solo, scegliendo il nome dal menu).')+'</p><p>Voti raccolti a tavola: <b>'+voters+' / '+G.n+'</b></p>';
   if(!u.closed){
+    if(votePending())h+='<p class="red small">⏳ C’è un voto non ancora consegnato: lo rinvio da solo appena torna la rete. Tieni aperta questa pagina.</p>';
     if(myVoted)h+='<p class="gold small">✅ Hai già deposto il tuo voto come <b>'+esc(VM.CHARS[st.role].name)+'</b>. Aspetta gli altri ospiti (o fai votare qui sotto chi ha il telefono scarico).</p>';
     var avail=G.act.filter(function(i){return !u.votes[i]});
-    var pre=(st.role!=null&&!u.votes[st.role])?String(st.role):'';
+    if(draft.voter&&u.votes[draft.voter])draft={};
+    var pre=draft.voter!=null?draft.voter:((st.role!=null&&!u.votes[st.role])?String(st.role):'');
+    var opt=function(f,v,label){return '<button class="vote-opt'+(draft[f]===v?' sel':'')+'" data-f="'+f+'" data-v="'+v+'">'+label+'</button>'};
     h+='<label class="small muted">Chi sta votando?</label><select id="voter"><option value="">— scegli —</option>'+avail.map(function(i){return '<option value="'+i+'"'+(String(i)===pre?' selected':'')+'>'+esc(VM.CHARS[i].name)+(i===st.role?' (tu)':'')+'</option>'}).join('')+'</select>'+
     '<div id="vform" class="'+(pre!==''?'':'hidden')+'">'+
-    '<h3>🔪 Assassino</h3>'+G.act.map(function(i){return '<button class="vote-opt" data-f="m" data-v="'+i+'">'+esc(VM.CHARS[i].name)+'</button>'}).join('')+
-    '<h3>🕯️ Complice</h3>'+G.act.map(function(i){return '<button class="vote-opt" data-f="a" data-v="'+i+'">'+esc(VM.CHARS[i].name)+'</button>'}).join('')+
-    '<h3>💼 Movente</h3>'+VM.MOTK.map(function(k){return '<button class="vote-opt" data-f="mot" data-v="'+k+'">'+VM.MOT[k].label+'</button>'}).join('')+
+    '<h3>🔪 Assassino</h3>'+G.act.map(function(i){return opt('m',i,esc(VM.CHARS[i].name))}).join('')+
+    '<h3>🕯️ Complice</h3>'+G.act.map(function(i){return opt('a',i,esc(VM.CHARS[i].name))}).join('')+
+    '<h3>💼 Movente</h3>'+VM.MOTK.map(function(k){return opt('mot',k,VM.MOT[k].label)}).join('')+
     '<div style="height:10px"></div><button id="castVote" style="width:100%">Deponi il voto segreto</button></div>'+
     '<div style="height:12px"></div><button id="closeUrna" class="sec" style="width:100%" '+(voters?'':'disabled')+'>Chiudi l’urna per tutti ('+voters+'/'+G.n+')</button>';
   }else{
@@ -526,6 +715,7 @@ function viewSigillo(){
   Object.keys(u.votes).forEach(function(k){var v=u.votes[k];tm[v.m]=(tm[v.m]||0)+1;ta[v.a]=(ta[v.a]||0)+1});
   function top(t){var mx=0,w=[];Object.keys(t).forEach(function(k){if(t[k]>mx){mx=t[k];w=[+k]}else if(t[k]===mx)w.push(+k)});return w}
   var tM=top(tm),tA=top(ta),caught=(tM.length===1&&tM[0]===s.M)||(tA.length===1&&tA[0]===s.A);
+  function guilty(i){return i===s.M||i===s.A}
   var score=Object.keys(u.votes).map(function(k){
     var i=+k,v=u.votes[k],base=(v.m===s.M?3:0)+(v.a===s.A?2:0)+(v.mot===s.motive?1:0);
     var bon=VM.evalBonus(G,i,u.votes)?2:0;
@@ -533,7 +723,8 @@ function viewSigillo(){
   }).sort(function(a,b){return b.p-a.p});
   return '<div class="card"><div class="drip"></div><h2 class="red">🩸 Il sigillo è rotto</h2>'+s.lines.map(function(l){return '<p>'+l+'</p>'}).join('')+
   '<h3>'+(caught?'🎄 Gli innocenti hanno smascherato i colpevoli!':'💀 Assassino e complice la fanno franca…')+'</h3>'+
-  '<h3>Classifica investigatori & Obiettivi Segreti</h3>'+score.map(function(x){return '<div style="padding:4px 0;border-bottom:1px solid var(--line)"><b>'+esc(VM.CHARS[x.k].name)+'</b> — <b>'+x.p+'</b> pt '+(x.bon?'<span class="pill">🎯 '+esc(x.bt)+'</span>':'')+'</div>'}).join('')+
+  '<h3>Classifica investigatori & Obiettivi Segreti</h3>'+(score.filter(function(x){return !guilty(x.k)}).map(function(x){return '<div style="padding:4px 0;border-bottom:1px solid var(--line)"><b>'+esc(VM.CHARS[x.k].name)+'</b> — <b>'+x.p+'</b> pt '+(x.bon?'<span class="pill">🎯 '+esc(x.bt)+'</span>':'')+'</div>'}).join('')||'<p class="muted">Nessun voto degli innocenti.</p>')+
+  '<h3>I colpevoli</h3><p class="small muted">Fuori classifica: conoscevano già la verità.</p>'+[s.M,s.A].map(function(i){var bn=VM.evalBonus(G,i,u.votes);return '<div style="padding:4px 0;border-bottom:1px solid var(--line)"><b>'+esc(VM.CHARS[i].name)+'</b> — '+(caught?'la coppia è stata smascherata':'la fa franca')+' <span class="pill'+(bn?'':' red')+'">🎯 '+(bn?'Obiettivo riuscito':'Obiettivo fallito')+'</span></div>'}).join('')+
   '<p class="small muted" style="margin-top:14px">Buon anno… se ci arrivate. 🥂</p></div>';
 }
 
@@ -541,13 +732,14 @@ function viewQR(){
   var b=baseUrl();
   var h='<div class="card noprint"><div class="drip"></div><h2>▦ Kit QR Code & Stampa (Zero Spoiler)</h2>'+
   '<p class="muted small">Qui ci sono <b>tutti i '+(1+G.n+VM.CLUES.length)+' QR Code</b> della tua partita (<b>1 Ingresso</b> + <b>'+G.n+' Segnaposto</b> + <b>5 Indizi</b>). Nessun QR rivela la soluzione: puoi stamparli e ritagliarli senza rovinarti la sorpresa!</p>'+
+  (isLocalOnly()?'<p class="red small">⚠️ Questo codice è quello dei PDF pubblici: ogni telefono gioca per conto suo e si vota da uno solo. Per collegare i telefoni crea un codice tuo con “Cambia Codice” e stampa quei QR.</p>':'')+
   '<label class="small muted">URL pubblico dell’app (es. GitHub Pages)</label><input id="base" value="'+esc(b)+'" placeholder="https://tuo-username.github.io/villa-mezzanotte/">'+
   (b?'<p class="small gold">✅ URL attivo nei QR: '+esc(b)+'</p>':'<p class="red small">⚠️ Quando l’app sarà online su GitHub Pages, apri quel link (rileva l’URL da solo!) oppure incollalo qui prima di stampare.</p>')+
   '<div style="height:8px"></div><div class="row"><button id="saveBase" class="sec">💾 Salva URL</button><button id="print">🖨️ Stampa / Salva PDF</button></div>'+
-  '<div style="height:8px"></div><div class="row"><button id="dlPack" class="ghost">📦 Scarica Kit QR (.html)</button><button id="newSeed" class="ghost">🎲 Cambia Codice ('+st.code+')</button></div></div>';
-  h+='<div class="card" id="printableQR"><h2 class="print-h first">🎄 1. Cartello d’Ingresso — Villa Mezzanotte ('+st.code+')</h2><div class="qr-grid"><div class="qr-card"><span class="badge-act">INGRESSO</span>'+qrSvg(link('g='+st.code))+'<h4>Villa Mezzanotte</h4><div class="k">'+st.code+'</div><div class="s">Inquadra con la fotocamera per entrare nella partita</div><div class="cut">✂ Appendi all’ingresso o al centro tavola</div></div></div>';
-  h+='<h2 class="print-h">🎭 2. Segnaposto Invitati ('+G.n+' giocatori)</h2><p class="small muted noprint">Ritaglia e metti ogni talloncino sul piatto dell’invitato corrispondente. Inquadrandolo, il telefono apre direttamente il suo ruolo segreto.</p><div class="qr-grid">'+G.act.map(function(i,idx){var c=VM.CHARS[i];return '<div class="qr-card"><span class="badge-act">SEGNAPOSTO #'+(idx+1)+'</span>'+qrSvg(link('g='+st.code+'&r='+i))+'<h4>'+esc(c.name)+'</h4><div class="s">'+esc(c.role)+'</div><div class="s"><b>Dress code:</b> '+esc(VM.look(G,i))+'</div><div class="cut">✂ Piega o posiziona accanto al calice</div></div>'}).join('')+'</div>';
-  h+='<h2 class="print-h">🩸 3. Indizi da Nascondere in Casa (5 prove)</h2><p class="small muted noprint">Ritaglia e nascondi nei punti suggeriti prima che arrivino gli ospiti (senza leggere nulla: l’indizio si vede solo sul telefono!). Il codice testuale sotto il QR è il backup manuale.</p><div class="qr-grid">'+VM.CLUES.map(function(c){return '<div class="qr-card"><span class="badge-act">ATTO '+['I','II','III'][c.act-1]+'</span>'+qrSvg(link('g='+st.code+'&k='+G.codes[c.k]))+'<h4>'+c.title+'</h4><div class="k">'+G.codes[c.k]+'</div><div class="s">📍 '+c.hide+'</div><div class="cut">✂ Nascondi prima della cena</div></div>'}).join('')+'</div></div>';
+  '<div style="height:8px"></div><div class="row"><button id="dlPack" class="ghost">📦 Scarica Kit QR (.html)</button><button id="newSeed" class="ghost">🎲 Cambia Codice ('+fullCode()+')</button></div></div>';
+  h+='<div class="card" id="printableQR"><h2 class="print-h first">🎄 1. Cartello d’Ingresso — Villa Mezzanotte ('+fullCode()+')</h2><div class="qr-grid"><div class="qr-card"><span class="badge-act">INGRESSO</span>'+qrSvg(link('g='+fullCode()))+'<h4>Villa Mezzanotte</h4><div class="k">'+fullCode()+'</div><div class="s">Inquadra con la fotocamera per entrare nella partita</div><div class="cut">✂ Appendi all’ingresso o al centro tavola</div></div></div>';
+  h+='<h2 class="print-h">🎭 2. Segnaposto Invitati ('+G.n+' giocatori)</h2><p class="small muted noprint">Ritaglia e metti ogni talloncino sul piatto dell’invitato corrispondente. Inquadrandolo, il telefono apre direttamente il suo ruolo segreto.</p><div class="qr-grid">'+G.act.map(function(i,idx){var c=VM.CHARS[i];return '<div class="qr-card"><span class="badge-act">SEGNAPOSTO #'+(idx+1)+'</span>'+qrSvg(link('g='+fullCode()+'&r='+i))+'<h4>'+esc(c.name)+'</h4><div class="s">'+esc(c.role)+'</div><div class="s"><b>Dress code:</b> '+esc(VM.look(G,i))+'</div><div class="cut">✂ Piega o posiziona accanto al calice</div></div>'}).join('')+'</div>';
+  h+='<h2 class="print-h">🩸 3. Indizi da Nascondere in Casa (5 prove)</h2><p class="small muted noprint">Ritaglia e nascondi nei punti suggeriti prima che arrivino gli ospiti (senza leggere nulla: l’indizio si vede solo sul telefono!). Il codice testuale sotto il QR è il backup manuale.</p><div class="qr-grid">'+VM.CLUES.map(function(c){return '<div class="qr-card"><span class="badge-act">ATTO '+['I','II','III'][c.act-1]+'</span>'+qrSvg(link('g='+fullCode()+'&k='+G.codes[c.k]))+'<h4>'+c.title+'</h4><div class="k">'+G.codes[c.k]+'</div><div class="s">📍 '+c.hide+'</div><div class="cut">✂ Nascondi prima della cena</div></div>'}).join('')+'</div></div>';
   return h;
 }
 
@@ -562,17 +754,21 @@ function bind(){
     $('#tStart').onclick=function(){var ms=g.rem!=null?g.rem:ACTS[g.act-1].min*60000;g.end=Date.now()+ms;g.rem=null;g.ts=Date.now();save();sendSync({t:'timer',act:g.act,end:g.end,rem:null});runTimer()};
     $('#tPause').onclick=function(){if(g.end){g.rem=Math.max(0,g.end-Date.now());g.end=null;g.ts=Date.now();save();sendSync({t:'timer',act:g.act,end:null,rem:g.rem});runTimer()}};
     $('#tReset').onclick=function(){g.end=null;g.rem=null;g.ts=Date.now();save();sendSync({t:'timer',act:g.act,end:null,rem:null});runTimer()};
-    $('#leave').onclick=function(){if(confirm('Uscire dalla partita '+st.code+'?')){if(st.role!=null)sendSync({t:'unclaim',r:st.role});st.code=null;st.role=null;save();render()}};
+    $('#leave').onclick=function(){if(confirm('Uscire dalla partita '+fullCode()+'?')){if(st.role!=null)sendSync({t:'unclaim',r:st.role});st.code=null;st.room='';st.role=null;save();render()}};
+    $('#resetGame').onclick=function(){
+      if(VM.normCode(prompt('Vuoi cancellare indizi, timer, voti e sigillo'+(isLocalOnly()?'':' su TUTTI i telefoni')+'? Scrivi AZZERA per confermare.')||'')!=='AZZERA')return;
+      var ep=Math.max(Date.now(),gs().ep+1);resetGame(gs(),ep);save();sendSync({t:'reset'});claimRole();save();render();toast('🔄 Partita azzerata');
+    };
     runTimer();
   }
   if(tab==='ruolo'){
     document.querySelectorAll('[data-role]').forEach(function(b){b.onclick=function(){
       var i=+b.dataset.role,taken=g.claims[i]&&g.claims[i]!==st.cid;
       var msg=taken?(VM.CHARS[i].name+' risulta già scelto su un altro telefono! Vuoi prenderlo comunque su questo dispositivo?'):('Confermi di essere '+VM.CHARS[i].name+'?');
-      if(confirm(msg)){st.role=i;g.claims[i]=st.cid;save();sendSync({t:'claim',r:i});render()}
+      if(confirm(msg)){st.role=i;claimRole();save();render()}
     }});
-    if($('#reveal'))$('#reveal').onclick=function(){$('#shield').classList.add('hidden');var br=$('#brief');br.innerHTML=briefHtml();br.classList.remove('hidden');$('#hide').onclick=hideBrief;clearTimeout(shieldTimer);shieldTimer=setTimeout(hideBrief,60000)};
-    if($('#chRole'))$('#chRole').onclick=function(){if(confirm('Cambiare personaggio su questo telefono?')){var old=st.role;if(old!=null){delete g.claims[old];sendSync({t:'unclaim',r:old})}st.role=null;save();render()}};
+    if($('#reveal'))$('#reveal').onclick=function(){$('#shield').classList.add('hidden');var br=$('#brief');br.innerHTML=briefHtml();br.classList.remove('hidden');$('#hide').onclick=hideBrief;clearInterval(shieldTimer);var until=Date.now()+BRIEF_SECONDS*1000;var upd=function(){var l=Math.ceil((until-Date.now())/1000),e=$('#briefLeft');if(l<=0||!e){hideBrief();return}e.textContent=Math.floor(l/60)+':'+('0'+l%60).slice(-2)};upd();shieldTimer=setInterval(upd,1000)};
+    if($('#chRole'))$('#chRole').onclick=function(){if(confirm('Cambiare personaggio su questo telefono?')){var old=st.role;if(old!=null){delete g.claims[old];delete g.claimSent;sendSync({t:'unclaim',r:old})}st.role=null;save();render()}};
   }
   if(tab==='indizi'){
     $('#codeBtn').onclick=function(){tryCode($('#code').value)};
@@ -583,28 +779,27 @@ function bind(){
       if(v===G.pins[k]){g.unl[k]=2;save();render();toast('🗝️ Secondo fondo aperto')}else{toast('❌ PIN errato');if(navigator.vibrate)navigator.vibrate(200)}}});
   }
   if(tab==='urna'&&!g.broken){
-    var cur={};
-    if($('#voter'))$('#voter').onchange=function(){cur={};$('#vform').classList.toggle('hidden',!this.value);document.querySelectorAll('.vote-opt').forEach(function(x){x.classList.remove('sel')})};
-    document.querySelectorAll('.vote-opt[data-f]').forEach(function(b){b.onclick=function(){var f=b.dataset.f;document.querySelectorAll('.vote-opt[data-f="'+f+'"]').forEach(function(x){x.classList.remove('sel')});b.classList.add('sel');cur[f]=f==='mot'?b.dataset.v:+b.dataset.v}});
-    if($('#castVote'))$('#castVote').onclick=function(){var vt=$('#voter').value;if(vt===''||cur.m==null||cur.a==null||!cur.mot)return toast('Completa tutte e tre le scelte');
-      if(cur.m===cur.a)return toast('Assassino e complice devono essere diversi');
-      var voteObj={m:cur.m,a:cur.a,mot:cur.mot};
-      g.urna.votes[vt]=voteObj;save();sendSync({t:'vote',vt:+vt,v:voteObj});render();toast('⚱️ Voto inviato in diretta all’Urna!')};
-    if($('#closeUrna'))$('#closeUrna').onclick=function(){if(confirm('Chiudere l’urna per tutti i telefoni? Non si potrà più votare.')){g.urna.closed=true;save();sendSync({t:'close_urna'});render()}};
+    if($('#voter'))$('#voter').onchange=function(){draft={voter:this.value};$('#vform').classList.toggle('hidden',!this.value);document.querySelectorAll('.vote-opt').forEach(function(x){x.classList.remove('sel')})};
+    document.querySelectorAll('.vote-opt[data-f]').forEach(function(b){b.onclick=function(){var f=b.dataset.f;document.querySelectorAll('.vote-opt[data-f="'+f+'"]').forEach(function(x){x.classList.remove('sel')});b.classList.add('sel');draft.voter=$('#voter').value;draft[f]=f==='mot'?b.dataset.v:+b.dataset.v}});
+    if($('#castVote'))$('#castVote').onclick=function(){var vt=$('#voter').value,g=gs();if(vt===''||draft.m==null||draft.a==null||!draft.mot)return toast('Completa tutte e tre le scelte');
+      if(draft.m===draft.a)return toast('Assassino e complice devono essere diversi');
+      var voteObj={m:draft.m,a:draft.a,mot:draft.mot};draft={};
+      g.urna.votes[vt]=voteObj;save();sendSync({t:'vote',vt:+vt,v:voteObj});render();toast(isLocalOnly()?'⚱️ Voto deposto nell’Urna':'⚱️ Voto salvato, lo sto consegnando…')};
+    if($('#closeUrna'))$('#closeUrna').onclick=function(){if(confirm('Chiudere l’urna per tutti i telefoni? Voti arrivati: '+Object.keys(gs().urna.votes).length+' su '+G.n+'. Non si potrà più votare.')){var g=gs();g.urna.closed=true;save();sendSync({t:'close_urna'});render()}};
     if($('#breakSeal'))$('#breakSeal').onclick=function(){if(VM.normCode($('#seal').value)!=='MEZZANOTTE')return toast('Parola errata');g.broken=true;save();sendSync({t:'seal'});render();if(navigator.vibrate)navigator.vibrate([100,80,300])};
   }
   if(tab==='qr'){
     $('#saveBase').onclick=function(){var v=$('#base').value.trim();if(v&&!/^https?:\/\//.test(v))return toast('L’URL deve iniziare con https://');if(v&&!/\/$/.test(v)&&!/\.html$/.test(v))v+='/';st.base=v;save();render();toast('URL salvato, QR rigenerati')};
     $('#print').onclick=function(){window.print()};
-    $('#newSeed').onclick=function(){if(confirm('Generare un nuovo Codice Partita? I vecchi QR non varranno per la nuova partita.')){st.code=VM.newCode(G.n);st.role=null;save();render();toast('Nuovo codice: '+st.code)}};
+    $('#newSeed').onclick=function(){if(confirm('Generare un nuovo Codice Partita? I vecchi QR non varranno per la nuova partita.')){createGame(G.n);save();render();toast('Nuovo codice: '+fullCode())}};
     $('#dlPack').onclick=function(){
       var css='body{font-family:Georgia,serif;color:#111;max-width:960px;margin:16px auto;padding:0 12px}h1,h2{color:#5e070b;border-bottom:2px solid #5e070b;padding-bottom:4px}.qr-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.qr-card{border:2px solid #5e070b;border-radius:10px;padding:10px;text-align:center;break-inside:avoid;page-break-inside:avoid}.qr-card svg{width:100%;max-width:190px;height:auto}.qr-card h4{margin:4px 0;color:#5e070b;font-size:1.1rem}.k{font-family:monospace;font-weight:700;font-size:1rem}.s{font-size:.76rem;color:#333}.cut{font-size:.66rem;color:#7a1c1c;border-top:1px dashed #b98a8a;margin-top:6px;padding-top:4px;text-transform:uppercase}.badge-act{display:inline-block;background:#5e070b;color:#fff;font-size:.68rem;padding:1px 7px;border-radius:99px;margin-bottom:4px;font-weight:700}@media print{.noprint{display:none}}';
-      var doc='<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><title>Kit QR - '+st.code+'</title><style>'+css+'</style></head><body><div class="noprint" style="background:#fff3cd;border:1px solid #856404;padding:10px;border-radius:8px;margin-bottom:14px"><b>Kit Stampa QR — Partita '+st.code+'</b> · Premi <button onclick="window.print()">🖨️ Stampa / Salva PDF</button></div>'+$('#printableQR').innerHTML+'</body></html>';
-      var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([doc],{type:'text/html'}));a.download='Kit-QR-'+st.code+'.html';a.click();
+      var doc='<!DOCTYPE html><html lang="it"><head><meta charset="utf-8"><title>Kit QR - '+fullCode()+'</title><style>'+css+'</style></head><body><div class="noprint" style="background:#fff3cd;border:1px solid #856404;padding:10px;border-radius:8px;margin-bottom:14px"><b>Kit Stampa QR — Partita '+fullCode()+'</b> · Premi <button onclick="window.print()">🖨️ Stampa / Salva PDF</button></div>'+$('#printableQR').innerHTML+'</body></html>';
+      var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([doc],{type:'text/html'}));a.download='Kit-QR-'+fullCode()+'.html';a.click();
     };
   }
 }
-function hideBrief(){var b=$('#brief'),s=$('#shield');if(b){b.innerHTML='';b.classList.add('hidden')}if(s)s.classList.remove('hidden')}
+function hideBrief(){clearInterval(shieldTimer);var b=$('#brief'),s=$('#shield');if(b){b.innerHTML='';b.classList.add('hidden')}if(s)s.classList.remove('hidden');if(pendingRender&&isSafeToRerender())render()}
 function runTimer(){
   clearInterval(tick);var g=gs();
   function upd(){var el=$('#tm');if(!el){clearInterval(tick);return}
@@ -616,7 +811,7 @@ function runTimer(){
 }
 
 window.addEventListener('hashchange',function(){handleHash();render()});
-handleHash();render();
+handleHash();render();flushOutbox();
 })();
 </script>
 </body>

@@ -12,4 +12,7 @@ out.mkdir(exist_ok=True)
 (out / '.nojekyll').write_text('', encoding='utf-8')
 (root / 'index.html').write_text(html, encoding='utf-8')
 (root / '.nojekyll').write_text('', encoding='utf-8')
+jsqr = (src / 'jsQR.js').read_text(encoding='utf-8')  # lettore QR di riserva, caricato solo quando serve
+for d in (root, out):
+    (d / 'jsQR.js').write_text(jsqr, encoding='utf-8')
 print('OK ->', root / 'index.html', 'and', out / 'index.html', len(html), 'bytes')
