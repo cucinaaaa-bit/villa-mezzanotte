@@ -344,7 +344,9 @@ function openScanner(){
   }).catch(function(){stopScan();toast('Permesso fotocamera negato: usa l’app Fotocamera o il codice scritto.')});
 }
 
-// ---------- LIVE MULTIPLAYER SYNC (Ibrido: ntfy SSE/JSON relay + fallback offline automatico) ----------
+// ---------- LIVE MULTIPLAYER SYNC (Firebase Realtime Database via REST + SSE; senza rete il gioco continua in locale) ----------
+// L'indirizzo non è una password: l'accesso è regolato dalle Regole del database (vedi README).
+var DB_URL='https://villa-mezzanotte-default-rtdb.europe-west1.firebasedatabase.app/stanze/';
 // Ogni evento porta l'epoca della partita (ep): "Azzera partita" la aumenta e gli eventi delle prove precedenti vengono ignorati.
 var syncES=null,syncTopic=null,syncOnline=false,seenMsg={},retryTimer=null,retryMs=5000,hiddenAt=0,flushTimer=null,flushing=false,flushMs=3000,epTimer=null,sendError='';
 function roomTopic(){
@@ -384,7 +386,7 @@ function flushOutbox(){
   st.outbox=st.outbox.filter(function(o){return o.p.ts>old});
   var o=st.outbox[0];if(!o){save();return}
   flushing=true;
-  var msg=JSON.stringify(o.p),url='https://ntfy.sh/'+o.topic;
+  var url=DB_URL+o.topic+'.json';
   function attempt(u,opt){ // con tempo massimo: una rete bloccata non deve fermare la coda
     var ctl=window.AbortController?new AbortController():null,to;
     if(ctl)opt.signal=ctl.signal;
@@ -393,11 +395,8 @@ function flushOutbox(){
       fetch(u,opt).then(function(r){if(r.ok)ok();else ko(new Error('HTTP '+r.status))},ko);
     }).then(function(){clearTimeout(to)},function(e){clearTimeout(to);throw e});
   }
-  attempt(url,{method:'POST',body:msg}).catch(function(e1){
-    if(e1.message==='HTTP 429')throw e1; // troppi messaggi: inutile insistere subito
-    // Alcune reti e browser bloccano il POST verso altri siti: ntfy accetta lo stesso messaggio anche via GET
-    return attempt(url+'/publish?message='+encodeURIComponent(msg),{}).catch(function(e2){throw new Error(e1.message+' / '+e2.message)});
-  }).then(function(){
+  // Ogni evento è salvato come testo: così le Regole possono limitarne tipo e lunghezza
+  attempt(url,{method:'POST',body:JSON.stringify(JSON.stringify(o.p))}).then(function(){
     flushing=false;flushMs=3000;sendError='';
     st.outbox=st.outbox.filter(function(x){return x.id!==o.id});save();
     if(o.p.t==='vote'){toast('✅ Voto consegnato all’Urna');requestRender()}
@@ -491,7 +490,7 @@ function applySyncEvent(raw,isHistory){
   }
   return changed;
 }
-// Comunica il personaggio di questo telefono una sola volta per partita (il server limita i messaggi giornalieri)
+// Comunica il personaggio di questo telefono una sola volta per partita (evita messaggi inutili a ogni riapertura)
 function claimRole(){
   if(st.role==null)return;
   var g=gs(),mark=st.role+':'+g.ep;
@@ -499,47 +498,44 @@ function claimRole(){
   if(g.claimSent===mark)return;
   g.claimSent=mark;sendSync({t:'claim',r:st.role});
 }
-function fetchHistory(topic){
-  // Storico recente della stanza: per chi entra dopo o ha perso la connessione per qualche minuto
-  return fetch('https://ntfy.sh/'+topic+'/json?poll=1&since=12h').then(function(r){if(!r.ok)throw new Error('HTTP '+r.status);return r.text()}).then(function(txt){
-    if(syncTopic!==topic)return;
-    var ch=false;
-    txt.split('\n').forEach(function(line){
-      if(!line.trim())return;
-      try{var m=JSON.parse(line);if(m.event!=='message'||!m.message||(m.id&&seenMsg[m.id]))return;if(m.id)seenMsg[m.id]=1;if(applySyncEvent(JSON.parse(m.message),true))ch=true}catch(e){}
-    });
-    if(ch){save();requestRender()}
-  }).catch(function(){});
+// Riceve i dati della stanza: il primo invio contiene tutto lo storico, i successivi un evento alla volta.
+function onRoomData(raw,first){
+  var d,ch=false;try{d=JSON.parse(raw)}catch(e){return}
+  if(!d||typeof d.path!=='string'||d.data==null)return;
+  var items={};
+  if(d.path==='/')items=typeof d.data==='object'?d.data:{};else items[d.path.slice(1)]=d.data;
+  Object.keys(items).sort().forEach(function(id){ // le chiavi di Firebase sono in ordine cronologico
+    if(seenMsg[id])return;seenMsg[id]=1;
+    var ev=items[id];
+    if(typeof ev==='string'){try{ev=JSON.parse(ev)}catch(e){return}}
+    if(applySyncEvent(ev,first))ch=true;
+  });
+  if(first&&ch){save();requestRender()}
 }
 function connectSync(){
   if(!st.code||isLocalOnly()){disconnectSync();return}
   var topic=roomTopic();
   if(syncTopic===topic&&(syncES||retryTimer))return;
+  if(syncTopic!==topic)seenMsg={};
   disconnectSync();
   syncTopic=topic;
-  if(!window.EventSource){fetchHistory(topic).then(claimRole);return}
-  var es;
-  try{es=new EventSource('https://ntfy.sh/'+topic+'/sse')}catch(err){scheduleReconnect();return}
+  if(!window.EventSource)return;
+  var es,first=true;
+  try{es=new EventSource(DB_URL+topic+'.json')}catch(err){scheduleReconnect();return}
   syncES=es;
-  es.onopen=function(){
+  es.addEventListener('put',function(e){
     if(es!==syncES)return;
-    syncOnline=true;retryMs=5000;updateSyncBadge();
-    fetchHistory(topic).then(function(){if(es===syncES)claimRole()});
-    flushMs=3000;flushOutbox();
-  };
+    var wasFirst=first;first=false;
+    onRoomData(e.data,wasFirst);
+    if(!syncOnline){syncOnline=true;retryMs=5000;updateSyncBadge()}
+    if(wasFirst){claimRole();flushMs=3000;flushOutbox()}
+  });
+  es.addEventListener('cancel',function(){if(es===syncES){syncOnline=false;updateSyncBadge();scheduleReconnect()}});
   es.onerror=function(){
     if(es!==syncES)return;
+    first=true; // alla riconnessione il server rimanda tutto lo storico
     syncOnline=false;updateSyncBadge();
     if(es.readyState===2)scheduleReconnect(); // chiuso dal server: il browser da solo non riprova
-  };
-  es.onmessage=function(e){
-    if(es!==syncES)return;
-    try{
-      var m=JSON.parse(e.data);
-      if(m.id&&seenMsg[m.id])return;
-      if(m.id)seenMsg[m.id]=1;
-      if(m.event==='message'&&m.message)applySyncEvent(JSON.parse(m.message),false);
-    }catch(err){}
   };
 }
 function scheduleReconnect(){

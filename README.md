@@ -36,7 +36,7 @@ Nella cartella [`pdf/`](pdf/) (e anche pubblicati online su GitHub Pages) trovi 
 
 ## 📡 Collegamento tra i telefoni
 
-- Il mistero è calcolato su ogni telefono. Indizi trovati, timer e voti passano invece dal servizio pubblico gratuito **ntfy.sh**: serve quindi internet.
+- Il mistero è calcolato su ogni telefono. Indizi trovati, timer e voti passano invece da un **Firebase Realtime Database** gratuito (piano Spark): serve quindi internet. L'indirizzo è `DB_URL` in `src/app.html`; le Regole consigliate sono in `firebase-rules.json`.
 - Ogni nuova partita ha una **stanza privata** nel codice (es. `VILLA-4821-10-K7QM2R`). Chi lo digita a mano deve scriverlo tutto.
 - I codici dei PDF pubblici (`VILLA-3112-…`) sono uguali per tutti, quindi restano **solo locali**: ogni telefono apre i propri indizi e si vota da un unico telefono.
 - Se il telefono perde la rete, i voti restano in coda e partono da soli.
